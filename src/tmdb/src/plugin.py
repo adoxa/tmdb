@@ -29,7 +29,7 @@ try:
 	distro = BoxInfo.getItem("distro").lower()
 	if distro in ("openatv",):
 		defaultLang = "de"
-except:
+except Exception:
 	pass
 
 config.plugins.tmdb = ConfigSubsection()
