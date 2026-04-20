@@ -814,7 +814,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 					if result and result.get("url"):
 						url = result["url"]
 				except Exception as e:
-					print(f"[TMDb] YoutubeDLP Error: {e}")
+					print("[TMDb] YoutubeDLP Error:", e)
 			elif YoutubeDL:
 				try:
 					ydl = YoutubeDL({'format': 'best'})
@@ -822,7 +822,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 					if result and hasattr(result, "url"):
 						url = result['url']
 				except Exception as e:
-					print(f"[TMDb] YoutubeDL Error: {e}")
+					print("[TMDb] YoutubeDL Error:", e)
 			if url:
 				from Screens.InfoBar import MoviePlayer
 				sref = eServiceReference(4097, 0, url)
@@ -837,8 +837,8 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 					name = video.get("name")
 					type = video.get("type")
 					if type:
-						name = f"{name} ({type})"
-					link = f"https://www.youtube.com/watch?v={video['key']}"
+						name = "%s (%s)" % (name, type)
+					link = "https://www.youtube.com/watch?v=" + video['key']
 					choiceList.append((name, link))
 			self.session.openWithCallback(self.playTrailer, MessageBox, text="", list=choiceList, windowTitle=_("Select Video"))
 

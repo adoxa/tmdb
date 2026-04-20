@@ -76,7 +76,7 @@ def channelSelectionContextMenu(session, service=None, *args, **kwargs):
 		eventName = event and event.getEventName() or ''
 		session.open(tmdb.tmdbScreen, eventName)
 	except Exception as e:
-		print(f"[TMDb] Error: channelSelectionContextMenu {e}")
+		print("[TMDb] Error: channelSelectionContextMenu", e)
 
 
 def Plugins(**kwargs):

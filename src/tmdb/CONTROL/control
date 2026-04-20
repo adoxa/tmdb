@@ -1,5 +1,5 @@
 Package: enigma2-plugin-extensions-tmdb
-Version: 0.7-r2
+Version: 1.0.1
 Description: Show TMDb information
 Architecture: all
 Section: extra
