@@ -40,7 +40,7 @@ from PIL import Image
 
 from twisted.internet.reactor import callInThread
 
-import tmdbsimple as tmdb
+from . import tmdbsimple as tmdb
 from .__init__ import _
 from .skins import tmdbScreenSkin, tmdbScreenMovieSkin, tmdbScreenPeopleSkin, tmdbScreenPersonSkin, tmdbScreenSeasonSkin
 
@@ -70,7 +70,7 @@ BEST_RATED_MOVIES = 6
 
 def debug(s, flag="a"):  # pass
 	with open("/usr/lib/enigma2/python/Plugins/Extensions/tmdb/debug.txt", flag) as f:
-		f.write(f"{s}\n")
+		f.write(str(s) + '\n')
 
 
 def cleanText(text):
@@ -185,7 +185,7 @@ class createList(MenuList):
 class tmdbConfigScreen(Setup):
 	def __init__(self, session):
 		Setup.__init__(self, session, "TMDB", plugin="Extensions/tmdb", PluginLanguageDomain="tmdb")
-		self.setTitle(f"TMDb - The Movie Database v{pversion}")
+		self.setTitle("TMDb - The Movie Database v" + pversion)
 
 
 class tmdbScreen(Screen, HelpableScreen, CoverHelper):
@@ -210,7 +210,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		if not isdir(tempDir):
 			mkdir(tempDir)
 
-		print(f"[TMDb][tmdbScreen] Search for {self.text}")
+		print("[TMDb][tmdbScreen] Search for" + self.text)
 
 		HelpableScreen.__init__(self)
 		self["actions"] = HelpableActionMap(self, "TMDbActions",
@@ -314,22 +314,22 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 				if 'name' in IDs:
 					title = IDs['name']
 				if 'release_date' in IDs:
-					date = f", {IDs['release_date'][:4]}"
+					date = ", " + IDs['release_date'][:4]
 				if 'first_air_date' in IDs:
-					date = f", {IDs['first_air_date'][:4]}"
+					date = ", " + IDs['first_air_date'][:4]
 				if date == ", ":
 					date = ""
 
 				mediasubst = _("Movie") if media == "movie" else _("Series")
 
-				title = f"{title} ({mediasubst}{date})"
+				title = "%s (%s%s)" % (title, mediasubst, date)
 				if 'poster_path' in IDs:
 					coverPath = IDs['poster_path']
 				if 'backdrop_path' in IDs:
 					backdropPath = IDs['backdrop_path']
 
-				url_cover = f"http://image.tmdb.org/t/p/{config.plugins.tmdb.themoviedb_coversize.value}/{coverPath}"
-				url_backdrop = f"http://image.tmdb.org/t/p/{config.plugins.tmdb.themoviedb_coversize.value}/{backdropPath}"
+				url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
+				url_backdrop = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, backdropPath)
 
 				if fid or title or media:
 					res.append(((title, url_cover, media, fid, url_backdrop),))
@@ -338,7 +338,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 				self['list'].setList(res)
 				self.piclist = res
 				if self.actcinema >= 1:
-					self['searchinfo'].setText(f"{_('TMDb: ')}{self.searchtitle} ({_('page ')}{self.page}/{self.totalpages}) {self.title})")
+					self['searchinfo'].setText("%s%s (%s%d/%d) %s" % (_("TMDb: "), str(self.searchtitle), _("page "), self.page, self.totalpages, str(self.title)))
 				else:
 					self['searchinfo'].setText(_("TMDb: ") + _("Results for %s") % self.text)
 				self.getInfo()
@@ -359,7 +359,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		if url_cover.endswith("None"):
 			self.showCover(noCover)
 		else:
-			fileName = f"{tempDir}{fid}.jpg"
+			fileName = tempDir + fid + ".jpg"
 			if not exists(fileName):
 				callInThread(threadDownloadPage, url_cover, fileName, boundFunction(self.getData, fileName, self.dataError))
 			else:
@@ -369,7 +369,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		self.showCover(coverSaved)
 
 	def dataError(self, error):
-		print(f"[TMDb] Error: {error}")
+		print("[TMDb] Error: %s" % error)
 
 	def showCover(self, coverName):
 		if not exists(coverName):
@@ -392,7 +392,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 			title = self['list'].getCurrent()[0]
 			media = self['list'].getCurrent()[2]
 			fid = self['list'].getCurrent()[3]
-			self.covername = f"{tempDir}{fid}.jpg"
+			self.covername = tempDir + fid + ".jpg"
 			self.url_backdrop = self['list'].getCurrent()[4]
 			self.session.open(tmdbScreenMovie, title, media, self.covername, fid, self.saveFilename, self.url_backdrop)
 
@@ -447,7 +447,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 	def goSearch(self, newTitle):
 		if newTitle:
 			self.text = newTitle
-			print(f"[TMDb] Manual search for: {str(self.text)}")
+			print("[TMDb] Manual search for: %s" % str(self.text))
 			callInThread(self.tmdbSearch)
 
 	def cancel(self):
@@ -530,7 +530,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		if self.saveFilename == "":
 			self['key_blue'].setText(" ")
 		# TMDb read
-		print(f"[TMDb] Selected: {self.mname}")
+		print("[TMDb] Selected: %s" % self.mname)
 		self.showCover(self.coverName)
 		self.getBackdrop(self.url_backdrop)
 		callInThread(self.tmdbSearch)
@@ -616,7 +616,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 #				print("[TMDb][tmdbScreenMovie] TV json_data_cast", json_data_cast)
 				json_data_fsk = tmdb.TV(self.id).content_ratings(language=self.lang)
 #				print("[TMDb][tmdbScreenMovie] TV json_fsk", json_data_fsk)
-			self['searchinfo'].setText(f"{self.mname}")
+			self['searchinfo'].setText("%s" % self.mname)
 		except Exception as e:
 			print("[TMDb][tmdbScreenMovie]1 tmdb read fail", e)
 			self['searchinfo'].setText(_("TMDb: ") + _("No results found, or does not respond!"))
@@ -628,38 +628,38 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 
 		if 'release_date' in json_data:
 			year = json_data['release_date'][:+4]
-			self['year'].setText(f"{str(year)}")
+			self['year'].setText("%s" % str(year))
 
 		## Rating
 		if 'vote_average' in json_data:
 			vote_average = json_data['vote_average']
-			self['rating'].setText(f"{vote_average:.1f}")
+			self['rating'].setText("%.1f" % vote_average)
 
 		## Votes
 		if 'vote_count' in json_data:
 			vote_count = json_data['vote_count']
-			self['votes'].setText(f"{str(vote_count)}")
-			self['votes_brackets'].setText(f"({str(vote_count)})")
+			self['votes'].setText("%s" % str(vote_count))
+			self['votes_brackets'].setText("(%s)" % str(vote_count))
 
 		## Runtime
 		if 'runtime' in json_data:
 			runtime = json_data['runtime']
-			self['runtime'].setText(f"{str(runtime)} min.")
-			runtime = f", {runtime} min."
+			self['runtime'].setText("%s min." % str(runtime))
+			runtime = ", " + str(runtime) + " min."
 
 		## Country
 		if 'production_countries' in json_data:
 			for country in json_data['production_countries']:
-				country_string += f"{country['iso_3166_1']}/"
+				country_string += country['iso_3166_1'] + "/"
 			country_string = country_string[:-1]
-			self['country'].setText(f"{str(country_string)}")
+			self['country'].setText("%s" % str(country_string))
 
 		## Genre"
 		if 'genres' in json_data:
 			# genre_count = len(json_data['genres'])
 			for genre in json_data['genres']:
-				genre_string += f"{genre['name']}, "
-			self['genre'].setText(f"{str(genre_string[:-2])}")
+				genre_string += genre['name'] + ", "
+			self['genre'].setText("%s" % str(genre_string[:-2]))
 
 		## Subtitle
 		if 'tagline' in json_data:
@@ -667,36 +667,36 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			if json_data['tagline'] == "":
 				subtitle = ""
 			else:
-				self['subtitle'].setText(f"{str(subtitle)}")
-				subtitle = f"{subtitle}\n"
+				self['subtitle'].setText("%s" % str(subtitle))
+				subtitle = str(subtitle) + "\n"
 
 		## Cast
 		if 'cast' in json_data_cast:
 			for cast in json_data_cast['cast']:
-				castx = cast['name'] if cast['character'] == "" else f"{cast['name']} ({cast['character']})"
-				cast_string += f"{castx}\n"
+				castx = cast['name'] if cast['character'] == "" else cast['name'] + " (" + cast['character'] + ")"
+				cast_string += castx + "\n"
 
 		## Crew
 
 		if 'crew' in json_data_cast:
 			for crew in json_data_cast['crew']:
-				crew_string += f"{crew['name']} ({crew['job']})\n"
+				crew_string += crew['name'] + " (" + crew['job'] + ")\n"
 
 				if crew['job'] == "Director":
-					director += f"{crew['name']}, "
+					director += crew['name'] + ", "
 				if crew['job'] == "Screenplay" or crew['job'] == "Writer":
-					author += f"{crew['name']}, "
+					author += crew['name'] + ", "
 			director = director[:-2]
 			author = author[:-2]
-			self['director'].setText(director)
-			self['author'].setText(author)
+			self['director'].setText("%s" % str(director))
+			self['author'].setText("%s" % str(author))
 
 		## Studio/Production Company
 		if 'production_companies' in json_data:
 			for studio in json_data['production_companies']:
-				studio_string += f"{studio['name']}, "
+				studio_string += studio['name'] + ", "
 			studio_string = studio_string[:-2]
-			self['studio'].setText(studio_string)
+			self['studio'].setText("%s" % str(studio_string))
 
 		#
 		# modify Data for TV/Series
@@ -707,19 +707,19 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			## Year
 			if 'first_air_date' in json_data:
 				year = json_data['first_air_date'][:+4]
-				self['year'].setText(f"{str(year)}")
+				self['year'].setText("%s" % str(year))
 
 			## Country
 			if 'origin_country' in json_data:
 				for country in json_data['origin_country']:
-					country_string += f"{country}/"
+					country_string += country + "/"
 				country_string = country_string[:-1]
 				self['country'].setText(country_string)
 
 			## Crew Director
 			if 'created_by' in json_data:
 				for directors in json_data['created_by']:
-					director += f"{directors['name']}, "
+					director += directors['name'] + ", "
 				director = director[:-2]
 				self['director'].setText(_("Various"))
 				self['author'].setText(director)
@@ -727,32 +727,32 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			## Studio/Production Company
 			if 'networks' in json_data:
 				for studio in json_data['networks']:
-					studio_string += f"{studio['name']}, "
+					studio_string += studio['name'] + ", "
 				studio_string = studio_string[:-2]
 				self['studio'].setText(studio_string)
 
 			## Runtime
 			seasons = json_data.get("number_of_seasons", "")
 			episodes = json_data.get("number_of_episodes", "")
-			runtime = f"{seasons} {_('Seasons')} / {episodes} {_('Episodes')}"
-			self['runtime'].setText(f"{runtime}")
-			runtime = f", {runtime}"
+			runtime = "%s %s / %s %s" % (seasons, _("Seasons"), episodes, _("Episodes"))
+			self['runtime'].setText("%s" % runtime)
+			runtime = ", " + runtime
 
 			# Series Description
 			if 'seasons' in json_data:
 				for seasons in json_data['seasons']:
 					if seasons['season_number'] >= 1:
-						season += f"{_('Season')} {seasons['season_number']} / {seasons['episode_count']} ({seasons['air_date'][:4]})\n"
+						season += "%s %s / %s (%s)\n" % (_("Season"), seasons['season_number'], seasons['episode_count'], str(seasons['air_date'])[:4])
 
 		## Description
 		description = ""
 		if 'overview' in json_data:
 			description = json_data['overview']
-			description = f"{description}\n\n{cast_string}\n{crew_string}"
+			description = description + "\n\n" + cast_string + "\n" + crew_string
 			self['description'].setText(description)
 
-			movieinfo = f"{str(genre_string)}{str(country_string)} {str(year)} {str(runtime)}"
-			fulldescription = f"{subtitle}{movieinfo}\n\n{description}\n{season}"
+			movieinfo = "%s%s %s %s" % (str(genre_string), str(country_string), str(year), str(runtime))
+			fulldescription = subtitle + movieinfo + "\n\n" + description + "\n" + season
 			self['fulldescription'].setText(fulldescription)
 			self.text = fulldescription
 
@@ -772,7 +772,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		self.showFSK(fsk)
 
 	def dataError(self, error):
-		print(f"[TMDb] Error: {error}")
+		print("[TMDb] Error: %s" % error)
 
 	def showCover(self, coverName):
 		if not exists(coverName):
@@ -782,25 +782,25 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			self.decodeCover(coverName)
 
 	def getBackdrop(self, url_backdrop):
-		backdropSaved = f"{tempDir}backdrop.jpg"
+		backdropSaved = tempDir + "backdrop.jpg"
 		if exists(backdropSaved):
 			remove(backdropSaved)
 		if url_backdrop.endswith("None"):
 			print("[TMDb] No backdrop found")
 		else:
-			callInThread(threadDownloadPage, url_backdrop, f"{tempDir}backdrop.jpg", boundFunction(self.gotBackdrop, f"{tempDir}backdrop.jpg"), self.dataError)
+			callInThread(threadDownloadPage, url_backdrop, backdropSaved, boundFunction(self.gotBackdrop, backdropSaved), self.dataError)
 
 	def gotBackdrop(self, backdrop, *args, **kwargs):
 		#print("Backdrop download returned", backdrop)
-		backdropSaved = f"{tempDir}backdrop.jpg"
+		backdropSaved = tempDir + "backdrop.jpg"
 		if not exists(backdropSaved):
 			pass
 
-		if exists(f"{tempDir}backdrop.jpg"):
-			self.decodeBackdrop(f"{tempDir}backdrop.jpg")
+		if exists(backdropSaved):
+			self.decodeBackdrop(backdropSaved)
 
 	def showFSK(self, fsk):
-		self.fsklogo = f"/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/fsk_{fsk}.png"
+		self.fsklogo = "/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/fsk_" + fsk + ".png"
 		self.decodeFsk(self.fsklogo)
 
 	def ok(self):
@@ -830,9 +830,9 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 					img = img.resize((int(width), int(height)), Image.LANCZOS)
 					img.save(self.coverName)  # img.save(f, quality=75)
 
-				shutil.copy(self.coverName, f"{saveFile}.jpg")
+				shutil.copy(self.coverName, saveFile + ".jpg")
 				self.session.open(MessageBox, _("Cover saved!"), type=1, timeout=3)
-				print(f"[TMDb] Cover {saveFile}.jpg created")
+				print("[TMDb] Cover %s.jpg created" % saveFile)
 			except Exception:
 				print("[TMDb] Error saving cover!")
 
@@ -840,7 +840,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		saveFile = cleanEnd(self.saveFilename)
 		if exists(self.saveFilename):
 			try:
-				backdropName = f"{tempDir}backdrop.jpg"
+				backdropName = tempDir + "backdrop.jpg"
 				if config.plugins.tmdb.backdropQuality.value != "original":
 					width, height = config.plugins.tmdb.backdropQuality.value.split("x", 1)
 					img = Image.open(backdropName)
@@ -848,9 +848,9 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 					img = img.resize((int(width), int(height)), Image.LANCZOS)
 					img.save(backdropName)  # img.save(f, quality=75)
 
-				shutil.copy(backdropName, f"{saveFile}.bdp.jpg")
+				shutil.copy(backdropName, saveFile + ".bdp.jpg")
 				self.session.open(MessageBox, _("Backdrop saved!"), type=1, timeout=3)
-				print(f"[TMDb] Backdrop {saveFile}.bdp.jpg created")
+				print("[TMDb] Backdrop %s.bdp.jpg created" % saveFile)
 			except Exception:
 				print("[TMDb] Error saving backdrop!")
 
@@ -858,18 +858,18 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		saveFile = cleanEnd(self.saveFilename)
 		if exists(self.saveFilename):
 			try:
-				with open(f"{saveFile}.txt", "w") as fd:
+				with open(saveFile + ".txt", "w") as fd:
 					fd.write(self.text)
-				print(f"[TMDb] {saveFile}.txt created")
+				print("[TMDb] %s.txt created" % saveFile)
 				self.session.open(MessageBox, _("Movie description saved!"), type=1, timeout=3)
 			except OSError:
 				print("[TMDb] Error saving TXT file!")
 
 	def deleteEIT(self):
-		eitFile = f"{cleanEnd(self.saveFilename)}.eit"
+		eitFile = cleanEnd(self.saveFilename) + ".eit"
 		try:
 			remove(eitFile)
-			print(f"[TMDb] {eitFile} deleted")
+			print("[TMDb] %s deleted" % eitFile)
 			self.session.open(MessageBox, _("EIT file deleted!"), type=1, timeout=3)
 		except OSError:
 			print("[TMDb] Error deleting EIT file!")
@@ -919,8 +919,8 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 
 	def onFinish(self):
 		# TMDb read
-		print(f"[TMDb] Selected: {self.mname}")
-		self['searchinfo'].setText(f"{self.mname}")
+		print("[TMDb] Selected: %s" % self.mname)
+		self['searchinfo'].setText("%s" % self.mname)
 		self.showBackdrop()
 		callInThread(self.tmdbSearch)
 
@@ -947,10 +947,10 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 				title = date = ""
 #				print("json_data_cast - casts", casts)
 				fid = str(casts['id'])
-				title = casts['name'] if casts['character'] == "" else f"{casts['name']} ({casts['character']})"
+				title = casts['name'] if casts['character'] == "" else casts['name'] + " (" + casts['character'] + ")"
 				coverPath = casts['profile_path']
-				#cover = f"{tempDir}{fid}.jpg"
-				url_cover = f"http://image.tmdb.org/t/p/{config.plugins.tmdb.themoviedb_coversize.value}/{coverPath}"
+				#cover = tempDir + fid + ".jpg"
+				url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
 
 				if fid != "" or title != "":
 					res.append(((title, url_cover, "", fid, None),))
@@ -972,24 +972,24 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 						#fid = str(season['id'])
 						title = season['name']
 						if season['air_date'] is not None:
-							date = f"({season['air_date'][:4]})"
-						res.append(((f"{title} {date}", "None", "", None, None),))
+							date = "(" + season['air_date'][:4] + ")"
+						res.append(((title + " " + date, "None", "", None, None),))
 						json_data_season = tmdb.TV_Seasons(self.id, seasoncnt).credits(language=self.lang)
 						if json_data_season:
 							for casts in json_data_season['cast']:
 								fid = str(casts['id'])
-								title = casts['name'] if casts['character'] == "" else f"{casts['name']} ({casts['character']})"
+								title = casts['name'] if casts['character'] == "" else casts['name'] + " (" + casts['character'] + ")"
 								coverPath = str(casts['profile_path'])
-								#cover = f"{tempDir}{fid}.jpg"
-								url_cover = f"http://image.tmdb.org/t/p/{config.plugins.tmdb.themoviedb_coversize.value}/{coverPath}"
+								#cover = tempDir + fid + ".jpg"
+								url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
 
 								if fid != "" or title != "":
-									res.append(((f"    {title}", url_cover, "", fid, None),))
+									res.append((("    " + title, url_cover, "", fid, None),))
 			if res:
 				self['list'].setList(res)
 				self.piclist = res
 				self.getInfo()
-				self['searchinfo'].setText(f"{self.mname}")
+				self['searchinfo'].setText("%s" % self.mname)
 			else:
 				self['searchinfo'].setText(_("TMDb: ") + _("No results found"))
 		else:
@@ -1003,7 +1003,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 		if url_cover.endswith("None"):
 			self.showCover(noCover)
 		else:
-			fileName = f"{tempDir}{fid}.jpg"
+			fileName = tempDir + fid + ".jpg"
 			if not exists(fileName):
 				callInThread(threadDownloadPage, url_cover, fileName, boundFunction(self.getData, fileName), self.dataError)
 			else:
@@ -1013,7 +1013,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 		self.showCover(coverSaved)
 
 	def dataError(self, error):
-		print(f"[TMDb] Error: {error}")
+		print("[TMDb] Error: %s" % error)
 
 	def showCover(self, coverName):
 		if not exists(coverName):
@@ -1024,7 +1024,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 		self.covername = coverName
 
 	def showBackdrop(self):
-		backdropSaved = f"{tempDir}backdrop.jpg"
+		backdropSaved = tempDir + "backdrop.jpg"
 		if exists(backdropSaved):
 			self.decodeBackdrop(backdropSaved)
 
@@ -1112,12 +1112,12 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 
 	def tmdbSearch(self):
 		self.lang = config.plugins.tmdb.lang.value
-		print(f"[TMDb] ID: {self.id}")
+		print("[TMDb] ID: ", self.id)
 		self['searchinfo'].setText(_("TMDb: ") + _("Loading..."))
 		try:		# may be invalid id
 			json_data_person = tmdb.People(self.id).info(language=self.lang)
 		except Exception as e:
-			print(f"[TMDb] 4 tmdb.People(self.id).inf {e}")
+			print("[TMDb] 4 tmdb.People(self.id).inf", e)
 			self['searchinfo'].setText(_("TMDb: ") + _("No results found, or does not respond!"))
 			return
 		if json_data_person:
@@ -1141,12 +1141,12 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 					gender = ""
 #			print("[TMDb]", json_data_person["also_known_as"])
 			if "also_known_as" in json_data_person and json_data_person["also_known_as"] != []:
-				altname = f"\n{_('Known as: ')}{json_data_person['also_known_as'][0]}"
+				altname = "\n" + _("Known as: ") + json_data_person['also_known_as'][0]
 				if len(json_data_person['also_known_as']) > 1:
-					altname = f"{altname}, {json_data_person['also_known_as'][1]}"
+					altname = altname + ", " + json_data_person['also_known_as'][1]
 
 			if "popularity'" in json_data_person:
-				rank = f"\n{_('Popularity')}: {json_data_person['popularity']}"
+				rank = "\n" + _("Popularity") + ": " + json_data_person['popularity']
 
 			if "biography" in json_data_person:
 				biography = json_data_person['biography']
@@ -1154,11 +1154,11 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 					json_data_person = tmdb.People(self.id).info(language='en')
 			if "biography" in json_data_person:
 					biography = json_data_person['biography']
-			birthday = birthday if birthday == "" else _(f"Birthdate:{birthday}, ")
-			birthplace = birthplace if birthplace == "" else _(f"Birthplace:{birthplace}")
-			gender = gender if gender == "" else _(f", Gender:{gender}")
-			print(f"[TMDb] cast person details 1 {birthday}  {birthplace}  {gender}")
-			data = f"{birthday}{birthplace}{gender}{altname}{rank}\n\n{biography}\n\n"
+			birthday = birthday if birthday == "" else _("Birthdate:%s, " % birthday)
+			birthplace = birthplace if birthplace == "" else _("Birthplace:%s" % birthplace)
+			gender = gender if gender == "" else _(", Gender:%s" % gender)
+			print("[TMDb] cast person details 1", birthday, " ", birthplace, " ", gender)
+			data = str(birthday) + str(birthplace) + str(gender) + str(altname) + str(rank) + "\n\n" + str(biography) + "\n\n"
 			## Participated data
 			json_data_person = tmdb.People(self.id).movie_credits(language=self.lang)
 			json_data_person_tv = tmdb.People(self.id).tv_credits(language=self.lang)
@@ -1174,7 +1174,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 						title = cast['title']
 					if "character" in cast:
 						character = cast['character']
-					datacm = f"{release_date} {title}  ({character})" if character != "" else f"{release_date} {title}"
+					datacm = release_date + " " + title + "  (" + character + ")" if character != '' else release_date + " " + title
 					data_movies.append(datacm)
 #				print("[tmdbScreenPerson][tmdbsearch]data_movies]", data_movies)
 			# Participated in TV
@@ -1186,18 +1186,18 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 						name = cast['name']
 					if "character" in cast:
 						character = cast['character']
-					datactv = f"{first_air_date} [name]  ({character}) - TV" if character else f"{first_air_date} {name} - TV"
+					datactv = first_air_date + " " + name + "  (" + character + ") - TV" if character else first_air_date + " " + name + " - TV"
 					data_movies.append(datactv)
 #				print("[tmdbScreenPerson][tmdbsearch]data_movies+TV]", data_movies)
 
 			data_movies.sort(reverse=True)
 			cast_movies = ""
 			for cast in data_movies:
-				cast_movies += f"{cast}\n"
+				cast_movies += cast + '\n'
 
-			data = f"{data}\n{_('Known for:')}\n{cast_movies}"
+			data = data + "\n" + _("Known for:") + "\n" + str(cast_movies)
 			self['fulldescription'].setText(data)
-			self['searchinfo'].setText(f"{self.mname}")
+			self['searchinfo'].setText("%s" % self.mname)
 		else:
 			self['searchinfo'].setText(_("TMDb: ") + _("No results found, or does not respond!"))
 
@@ -1205,7 +1205,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 		self.decodeCover(coverName)
 
 	def showBackdrop(self):
-		backdropSaved = f"{tempDir}backdrop.jpg"
+		backdropSaved = tempDir + "backdrop.jpg"
 		if exists(backdropSaved):
 			self.decodeBackdrop(backdropSaved)
 
@@ -1257,8 +1257,8 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 
 	def onFinish(self):
 		# TMDb read
-		print(f"[TMDb] Selected: {self.mname}")
-		self['searchinfo'].setText(f"{self.mname}")
+		print("[TMDb] Selected: %s" % self.mname)
+		self['searchinfo'].setText("%s" % self.mname)
 		self.showBackdrop()
 		callInThread(self.tmdbSearch)
 
@@ -1270,24 +1270,24 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 		try:
 			json_data_seasons = tmdb.TV(self.id).info(language=self.lang)
 		except Exception as e:
-			print(f"[TMDb] 5 Selectedtmdb.TV(self.id).info {e}")
+			print("[TMDb] 5 Selectedtmdb.TV(self.id).info", e)
 			self['searchinfo'].setText(_("TMDb: ") + _("No results found, or does not respond!"))
 			return
 		if json_data_seasons:
 			for seasons in json_data_seasons['seasons']:
-				print(f"[TMDb] Season: {seasons['season_number']}")
+				print("[TMDb] Season: %s" % seasons['season_number'])
 				fid = str(seasons['id'])
 				season = seasons['season_number']
 
 				#Episodes
 				json_data_episodes = tmdb.TV_Seasons(self.id, season).info(language=self.lang)
-				titledate = f"({json_data_episodes['air_date'][:4]})"
+				titledate = "(" + str(json_data_episodes['air_date'])[:4] + ")"
 				title = str(json_data_episodes['name'])
-				title = f"{title} {titledate}"
+				title = "%s %s" % (title, titledate)
 				overview = str(json_data_episodes['overview'])
 				coverPath = str(json_data_episodes['poster_path'])
-				#cover = f"{tempDir}{fid}.jpg"
-				url_cover = f"http://image.tmdb.org/t/p/{config.plugins.tmdb.themoviedb_coversize.value}/{coverPath}"
+				#cover = tempDir + fid + ".jpg"
+				url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
 				if fid != "" or title != "":
 					res.append(((title, url_cover, overview, fid, None),))
 
@@ -1298,14 +1298,14 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 					title = "%+6s %s" % (title, name)
 					overview = str(names['overview'])
 					coverPath = str(names['still_path'])
-					#cover = f"{tempDir}{fid}.jpg"
-					url_cover = f"http://image.tmdb.org/t/p/{config.plugins.tmdb.themoviedb_coversize.value}/{coverPath}"
+					#cover = tempDir + fid + ".jpg"
+					url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
 					if fid != "" or title != "":
 						res.append(((title, url_cover, overview, fid, None),))
 			self['list'].setList(res)
 			self.piclist = res
 			self.getInfo()
-			self['searchinfo'].setText(f"{self.mname}")
+			self['searchinfo'].setText("%s" % self.mname)
 		else:
 			self['searchinfo'].setText(_("TMDb: ") + _("No results found, or does not respond!"))
 
@@ -1320,7 +1320,7 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 		if url_cover.endswith("None"):
 			self.showCover(noCover)
 		else:
-			fileName = f"{tempDir}{fid}.jpg"
+			fileName = tempDir + fid + ".jpg"
 			if not exists(fileName):
 				callInThread(threadDownloadPage, url_cover, fileName, boundFunction(self.getData, fileName), self.dataError)
 			else:
@@ -1330,7 +1330,7 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 		self.showCover(coverSaved)
 
 	def dataError(self, error):
-		print(f"[TMDb] Error: {error}")
+		print("[TMDb] Error: %s" % error)
 
 	def showCover(self, coverName):
 		if not exists(coverName):
@@ -1340,7 +1340,7 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 		self.ok()  # Shortcut
 
 	def showBackdrop(self):
-		backdropSaved = f"{tempDir}backdrop.jpg"
+		backdropSaved = tempDir + "backdrop.jpg"
 		if exists(backdropSaved):
 			self.decodeBackdrop(backdropSaved)
 
