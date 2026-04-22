@@ -345,9 +345,9 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 
 				title = "%s (%s%s)" % (title, mediasubst, date)
 				if 'poster_path' in IDs:
-					coverPath = IDs['poster_path'].encode("utf-8")
-				if 'backdrop_path' in IDs and IDs['backdrop_path']:
-					backdropPath = IDs['backdrop_path'].encode("utf-8")
+					coverPath = str(IDs['poster_path'])
+				if 'backdrop_path' in IDs:
+					backdropPath = str(IDs['backdrop_path'])
 
 				url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
 				url_backdrop = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, backdropPath)
@@ -1019,7 +1019,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 # print("json_data_cast - casts", casts)
 				fid = str(casts['id'])
 				title = casts['name'].encode("utf-8") if casts['character'] == "" else casts['name'].encode("utf-8") + " (" + casts['character'].encode("utf-8") + ")"
-				coverPath = casts['profile_path'].encode("utf-8")
+				coverPath = str(casts['profile_path'])
 				# cover = tempDir + fid + ".jpg"
 				url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
 
