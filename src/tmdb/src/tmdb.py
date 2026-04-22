@@ -10,6 +10,7 @@
 # source code of your modifications.
 #######################################################################
 
+from __future__ import print_function
 from base64 import b64decode
 from os import mkdir, remove
 from os.path import exists, isdir
@@ -44,13 +45,13 @@ from . import tmdbsimple as tmdb
 from .__init__ import _
 from .skins import tmdbScreenSkin, tmdbScreenMovieSkin, tmdbScreenPeopleSkin, tmdbScreenPersonSkin, tmdbScreenSeasonSkin
 
-from Components.SystemInfo import BoxInfo
+from boxbranding import getImageDistro
 
 TrailerSupport = False
 YoutubeDL = None
 YoutubeDLP = None
 
-distro = BoxInfo.getItem("distro").lower()
+distro = getImageDistro().lower()
 if distro in ("openatv",):
 	try:
 		from youtube_dl import YoutubeDL
@@ -326,17 +327,17 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 				self.count += 1
 				media = fid = title = date = coverPath = backdropPath = ""
 				if 'media_type' in IDs:
-					media = IDs['media_type']
+					media = IDs['media_type'].encode("utf-8")
 				if 'id' in IDs:
 					fid = str(IDs['id'])
 				if 'title' in IDs:
-					title = IDs['title']
+					title = IDs['title'].encode("utf-8")
 				if 'name' in IDs:
-					title = IDs['name']
+					title = IDs['name'].encode("utf-8")
 				if 'release_date' in IDs:
-					date = ", " + IDs['release_date'][:4]
+					date = ", " + str(IDs['release_date'])[:4]
 				if 'first_air_date' in IDs:
-					date = ", " + IDs['first_air_date'][:4]
+					date = ", " + str(IDs['first_air_date'])[:4]
 				if date == ", ":
 					date = ""
 
@@ -344,9 +345,9 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 
 				title = "%s (%s%s)" % (title, mediasubst, date)
 				if 'poster_path' in IDs:
-					coverPath = IDs['poster_path']
-				if 'backdrop_path' in IDs:
-					backdropPath = IDs['backdrop_path']
+					coverPath = IDs['poster_path'].encode("utf-8")
+				if 'backdrop_path' in IDs and IDs['backdrop_path']:
+					backdropPath = IDs['backdrop_path'].encode("utf-8")
 
 				url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
 				url_backdrop = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, backdropPath)
@@ -680,7 +681,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		# Country
 		if 'production_countries' in json_data:
 			for country in json_data['production_countries']:
-				country_string += country['iso_3166_1'] + "/"
+				country_string += country['iso_3166_1'].encode("utf-8") + "/"
 			country_string = country_string[:-1]
 			self['country'].setText("%s" % str(country_string))
 
@@ -688,12 +689,12 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		if 'genres' in json_data:
 			# genre_count = len(json_data['genres'])
 			for genre in json_data['genres']:
-				genre_string += genre['name'] + ", "
+				genre_string += genre['name'].encode("utf-8") + ", "
 			self['genre'].setText("%s" % str(genre_string[:-2]))
 
 		# Subtitle
 		if 'tagline' in json_data:
-			subtitle = json_data['tagline']
+			subtitle = json_data['tagline'].encode("utf-8")
 			if json_data['tagline'] == "":
 				subtitle = ""
 			else:
@@ -703,19 +704,23 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		# Cast
 		if 'cast' in json_data_cast:
 			for cast in json_data_cast['cast']:
-				castx = cast['name'] if cast['character'] == "" else cast['name'] + " (" + cast['character'] + ")"
+				cast_name = cast['name'].encode("utf-8")
+				cast_char = cast['character'].encode("utf-8")
+				castx = cast_name if cast_char == "" else cast_name + " (" + cast_char + ")"
 				cast_string += castx + "\n"
 
 		# Crew
 
 		if 'crew' in json_data_cast:
 			for crew in json_data_cast['crew']:
-				crew_string += crew['name'] + " (" + crew['job'] + ")\n"
+				crew_name = crew['name'].encode("utf-8")
+				crew_job = crew['job'].encode("utf-8")
+				crew_string += crew_name + " (" + crew_job + ")\n"
 
-				if crew['job'] == "Director":
-					director += crew['name'] + ", "
-				if crew['job'] == "Screenplay" or crew['job'] == "Writer":
-					author += crew['name'] + ", "
+				if crew_job == "Director":
+					director += crew_name + ", "
+				if crew_job == "Screenplay" or crew_job == "Writer":
+					author += crew_name + ", "
 			director = director[:-2]
 			author = author[:-2]
 			self['director'].setText("%s" % str(director))
@@ -724,7 +729,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		# Studio/Production Company
 		if 'production_companies' in json_data:
 			for studio in json_data['production_companies']:
-				studio_string += studio['name'] + ", "
+				studio_string += studio['name'].encode("utf-8") + ", "
 			studio_string = studio_string[:-2]
 			self['studio'].setText("%s" % str(studio_string))
 
@@ -742,14 +747,14 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			# Country
 			if 'origin_country' in json_data:
 				for country in json_data['origin_country']:
-					country_string += country + "/"
+					country_string += country.encode("utf-8") + "/"
 				country_string = country_string[:-1]
 				self['country'].setText(country_string)
 
 			# Crew Director
 			if 'created_by' in json_data:
 				for directors in json_data['created_by']:
-					director += directors['name'] + ", "
+					director += directors['name'].encode("utf-8") + ", "
 				director = director[:-2]
 				self['director'].setText(_("Various"))
 				self['author'].setText(director)
@@ -757,7 +762,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			# Studio/Production Company
 			if 'networks' in json_data:
 				for studio in json_data['networks']:
-					studio_string += studio['name'] + ", "
+					studio_string += studio['name'].encode("utf-8") + ", "
 				studio_string = studio_string[:-2]
 				self['studio'].setText(studio_string)
 
@@ -777,7 +782,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		# Description
 		description = ""
 		if 'overview' in json_data:
-			description = json_data['overview']
+			description = json_data['overview'].encode("utf-8")
 			description = description + "\n\n" + cast_string + "\n" + crew_string
 			self['description'].setText(description)
 
@@ -1015,8 +1020,8 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 				title = date = ""
 # print("json_data_cast - casts", casts)
 				fid = str(casts['id'])
-				title = casts['name'] if casts['character'] == "" else casts['name'] + " (" + casts['character'] + ")"
-				coverPath = casts['profile_path']
+				title = casts['name'].encode("utf-8") if casts['character'] == "" else casts['name'].encode("utf-8") + " (" + casts['character'].encode("utf-8") + ")"
+				coverPath = casts['profile_path'].encode("utf-8")
 				# cover = tempDir + fid + ".jpg"
 				url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
 
@@ -1038,15 +1043,15 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 						seasoncnt = season['season_number']
 						# print"#########", str(season['season_number'])
 						# fid = str(season['id'])
-						title = season['name']
+						title = season['name'].encode("utf-8")
 						if season['air_date'] is not None:
-							date = "(" + season['air_date'][:4] + ")"
+							date = "(" + str(season['air_date'])[:4] + ")"
 						res.append(((title + " " + date, "None", "", None, None),))
 						json_data_season = tmdb.TV_Seasons(self.id, seasoncnt).credits(language=self.lang)
 						if json_data_season:
 							for casts in json_data_season['cast']:
 								fid = str(casts['id'])
-								title = casts['name'] if casts['character'] == "" else casts['name'] + " (" + casts['character'] + ")"
+								title = casts['name'].encode("utf-8") if casts['character'] == "" else casts['name'].encode("utf-8") + " (" + casts['character'].encode("utf-8") + ")"
 								coverPath = str(casts['profile_path'])
 								# cover = tempDir + fid + ".jpg"
 								url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
@@ -1190,15 +1195,15 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 			return
 		if json_data_person:
 # print("[TMDb]", json_data_person)
-			self.mname = json_data_person['name']
+			self.mname = json_data_person['name'].encode("utf-8")
 
 			# Personal data
 			birthday = birthplace = gender = altname = rank = biography = ""
 			if "birthday" in json_data_person and json_data_person['birthday'] is not None:
-				birthday = json_data_person['birthday']
+				birthday = json_data_person['birthday'].encode("utf-8")
 
 			if "place_of_birth" in json_data_person and json_data_person['place_of_birth'] is not None:
-				birthplace = json_data_person['place_of_birth']
+				birthplace = json_data_person['place_of_birth'].encode("utf-8")
 			if "gender" in json_data_person:
 				gender = json_data_person['gender']
 				if gender == "1":
@@ -1209,19 +1214,19 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 					gender = ""
 # print("[TMDb]", json_data_person["also_known_as"])
 			if "also_known_as" in json_data_person and json_data_person["also_known_as"] != []:
-				altname = "\n" + _("Known as: ") + json_data_person['also_known_as'][0]
+				altname = "\n" + _("Known as: ") + json_data_person['also_known_as'][0].encode("utf-8")
 				if len(json_data_person['also_known_as']) > 1:
-					altname = altname + ", " + json_data_person['also_known_as'][1]
+					altname = altname + ", " + json_data_person['also_known_as'][1].encode("utf-8")
 
 			if "popularity'" in json_data_person:
-				rank = "\n" + _("Popularity") + ": " + json_data_person['popularity']
+				rank = "\n" + _("Popularity") + ": " + json_data_person['popularity'].encode("utf-8")
 
 			if "biography" in json_data_person:
-				biography = json_data_person['biography']
+				biography = json_data_person['biography'].encode("utf-8")
 			if biography == "":
 					json_data_person = tmdb.People(self.id).info(language='en')
 			if "biography" in json_data_person:
-					biography = json_data_person['biography']
+					biography = json_data_person['biography'].encode("utf-8")
 			birthday = birthday if birthday == "" else _("Birthdate:%s, " % birthday)
 			birthplace = birthplace if birthplace == "" else _("Birthplace:%s" % birthplace)
 			gender = gender if gender == "" else _(", Gender:%s" % gender)
@@ -1237,11 +1242,11 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 			if "cast" in json_data_person:
 				for cast in json_data_person['cast']:
 					if "release_date" in cast:
-						release_date = cast['release_date']
+						release_date = cast['release_date'].encode("utf-8")
 					if "title" in cast:
-						title = cast['title']
+						title = cast['title'].encode("utf-8")
 					if "character" in cast:
-						character = cast['character']
+						character = cast['character'].encode("utf-8")
 					datacm = release_date + " " + title + "  (" + character + ")" if character != '' else release_date + " " + title
 					data_movies.append(datacm)
 # print("[tmdbScreenPerson][tmdbsearch]data_movies]", data_movies)
@@ -1249,11 +1254,11 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 			if "cast" in json_data_person_tv:
 				for cast in json_data_person_tv['cast']:
 					if "first_air_date" in cast:
-						first_air_date = cast['first_air_date']
+						first_air_date = cast['first_air_date'].encode("utf-8")
 					if "name" in cast:
-						name = cast['name']
+						name = cast['name'].encode("utf-8")
 					if "character" in cast:
-						character = cast['character']
+						character = cast['character'].encode("utf-8")
 					datactv = first_air_date + " " + name + "  (" + character + ") - TV" if character else first_air_date + " " + name + " - TV"
 					data_movies.append(datactv)
 # print("[tmdbScreenPerson][tmdbsearch]data_movies+TV]", data_movies)
@@ -1350,9 +1355,9 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 				# Episodes
 				json_data_episodes = tmdb.TV_Seasons(self.id, season).info(language=self.lang)
 				titledate = "(" + str(json_data_episodes['air_date'])[:4] + ")"
-				title = str(json_data_episodes['name'])
+				title = json_data_episodes['name'].encode("utf-8")
 				title = "%s %s" % (title, titledate)
-				overview = str(json_data_episodes['overview'])
+				overview = json_data_episodes['overview'].encode("utf-8")
 				coverPath = str(json_data_episodes['poster_path'])
 				# cover = tempDir + fid + ".jpg"
 				url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
@@ -1362,9 +1367,9 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 				for names in json_data_episodes['episodes']:
 					fid = str(names['id'])
 					title = str(names['episode_number'])
-					name = str(names['name'])
+					name = names['name'].encode("utf-8")
 					title = "%+6s %s" % (title, name)
-					overview = str(names['overview'])
+					overview = names['overview'].encode("utf-8")
 					coverPath = str(names['still_path'])
 					# cover = tempDir + fid + ".jpg"
 					url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)

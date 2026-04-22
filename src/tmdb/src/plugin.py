@@ -10,6 +10,7 @@
 # source code of your modifications.
 #######################################################################
 
+from __future__ import print_function
 from enigma import eServiceCenter
 from Plugins.Plugin import PluginDescriptor
 
