@@ -1204,9 +1204,9 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 				birthplace = json_data_person['place_of_birth'].encode("utf-8")
 			if "gender" in json_data_person:
 				gender = json_data_person['gender']
-				if gender == "1":
+				if gender == 1:
 					gender = _("female")
-				elif gender == "2":
+				elif gender == 2:
 					gender = _("male")
 				else:
 					gender = ""
