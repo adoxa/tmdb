@@ -645,7 +645,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 				if TrailerSupport:
 					videos = tmdb.TV(self.id).videos(language=self.lang)
 					# print("[TMDb][tmdbScreenMovie] TV videos", videos)
-			self['searchinfo'].setText("%s" % self.mname)
+			self['searchinfo'].setText(self.mname)
 		except Exception as e:
 			print("[TMDb][tmdbScreenMovie]1 tmdb read fail", e)
 			self['searchinfo'].setText(_("TMDb: ") + _("No results found, or does not respond!"))
@@ -658,8 +658,8 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		# Year
 
 		if 'release_date' in json_data:
-			year = json_data['release_date'][:+4]
-			self['year'].setText("%s" % str(year))
+			year = str(json_data['release_date'])[:4]
+			self['year'].setText(year)
 
 		# Rating
 		if 'vote_average' in json_data:
@@ -668,38 +668,36 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 
 		# Votes
 		if 'vote_count' in json_data:
-			vote_count = json_data['vote_count']
-			self['votes'].setText("%s" % str(vote_count))
-			self['votes_brackets'].setText("(%s)" % str(vote_count))
+			vote_count = str(json_data['vote_count'])
+			self['votes'].setText(vote_count)
+			self['votes_brackets'].setText("(%s)" % vote_count)
 
 		# Runtime
 		if 'runtime' in json_data:
-			runtime = json_data['runtime']
-			self['runtime'].setText("%s min." % str(runtime))
-			runtime = ", " + str(runtime) + " min."
+			runtime = str(json_data['runtime'])
+			self['runtime'].setText("%s min." % runtime)
+			runtime = ", " + runtime + " min."
 
 		# Country
 		if 'production_countries' in json_data:
 			for country in json_data['production_countries']:
 				country_string += country['iso_3166_1'].encode("utf-8") + "/"
 			country_string = country_string[:-1]
-			self['country'].setText("%s" % str(country_string))
+			self['country'].setText(country_string)
 
 		# Genre"
 		if 'genres' in json_data:
 			# genre_count = len(json_data['genres'])
 			for genre in json_data['genres']:
 				genre_string += genre['name'].encode("utf-8") + ", "
-			self['genre'].setText("%s" % str(genre_string[:-2]))
+			self['genre'].setText(genre_string[:-2])
 
 		# Subtitle
 		if 'tagline' in json_data:
 			subtitle = json_data['tagline'].encode("utf-8")
-			if json_data['tagline'] == "":
-				subtitle = ""
-			else:
-				self['subtitle'].setText("%s" % str(subtitle))
-				subtitle = str(subtitle) + "\n"
+			if subtitle:
+				self['subtitle'].setText(subtitle)
+				subtitle += "\n"
 
 		# Cast
 		if 'cast' in json_data_cast:
@@ -723,15 +721,15 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 					author += crew_name + ", "
 			director = director[:-2]
 			author = author[:-2]
-			self['director'].setText("%s" % str(director))
-			self['author'].setText("%s" % str(author))
+			self['director'].setText(director)
+			self['author'].setText(author)
 
 		# Studio/Production Company
 		if 'production_companies' in json_data:
 			for studio in json_data['production_companies']:
 				studio_string += studio['name'].encode("utf-8") + ", "
 			studio_string = studio_string[:-2]
-			self['studio'].setText("%s" % str(studio_string))
+			self['studio'].setText(studio_string)
 
 		#
 		# modify Data for TV/Series
@@ -741,8 +739,8 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		if not self.movie:
 			# Year
 			if 'first_air_date' in json_data:
-				year = json_data['first_air_date'][:+4]
-				self['year'].setText("%s" % str(year))
+				year = str(json_data['first_air_date'])[:4]
+				self['year'].setText(year)
 
 			# Country
 			if 'origin_country' in json_data:
@@ -770,7 +768,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			seasons = json_data.get("number_of_seasons", "")
 			episodes = json_data.get("number_of_episodes", "")
 			runtime = "%s %s / %s %s" % (seasons, _("Seasons"), episodes, _("Episodes"))
-			self['runtime'].setText("%s" % runtime)
+			self['runtime'].setText(runtime)
 			runtime = ", " + runtime
 
 			# Series Description
@@ -786,7 +784,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			description = description + "\n\n" + cast_string + "\n" + crew_string
 			self['description'].setText(description)
 
-			movieinfo = "%s%s %s %s" % (str(genre_string), str(country_string), str(year), str(runtime))
+			movieinfo = "%s%s %s %s" % (genre_string, country_string, year, runtime)
 			fulldescription = subtitle + movieinfo + "\n\n" + description + "\n" + season
 			self['fulldescription'].setText(fulldescription)
 			self.text = fulldescription
@@ -993,7 +991,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 	def onFinish(self):
 		# TMDb read
 		print("[TMDb] Selected: %s" % self.mname)
-		self['searchinfo'].setText("%s" % self.mname)
+		self['searchinfo'].setText(self.mname)
 		self.showBackdrop()
 		callInThread(self.tmdbSearch)
 
@@ -1062,7 +1060,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 				self['list'].setList(res)
 				self.piclist = res
 				self.getInfo()
-				self['searchinfo'].setText("%s" % self.mname)
+				self['searchinfo'].setText(self.mname)
 			else:
 				self['searchinfo'].setText(_("TMDb: ") + _("No results found"))
 		else:
@@ -1231,7 +1229,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 			birthplace = birthplace if birthplace == "" else _("Birthplace:%s" % birthplace)
 			gender = gender if gender == "" else _(", Gender:%s" % gender)
 			print("[TMDb] cast person details 1", birthday, " ", birthplace, " ", gender)
-			data = str(birthday) + str(birthplace) + str(gender) + str(altname) + str(rank) + "\n\n" + str(biography) + "\n\n"
+			data = birthday + birthplace + gender + altname + rank + "\n\n" + biography + "\n\n"
 			# Participated data
 			json_data_person = tmdb.People(self.id).movie_credits(language=self.lang)
 			json_data_person_tv = tmdb.People(self.id).tv_credits(language=self.lang)
@@ -1268,9 +1266,9 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 			for cast in data_movies:
 				cast_movies += cast + '\n'
 
-			data = data + "\n" + _("Known for:") + "\n" + str(cast_movies)
+			data = data + "\n" + _("Known for:") + "\n" + cast_movies
 			self['fulldescription'].setText(data)
-			self['searchinfo'].setText("%s" % self.mname)
+			self['searchinfo'].setText(self.mname)
 		else:
 			self['searchinfo'].setText(_("TMDb: ") + _("No results found, or does not respond!"))
 
@@ -1331,7 +1329,7 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 	def onFinish(self):
 		# TMDb read
 		print("[TMDb] Selected: %s" % self.mname)
-		self['searchinfo'].setText("%s" % self.mname)
+		self['searchinfo'].setText(self.mname)
 		self.showBackdrop()
 		callInThread(self.tmdbSearch)
 
@@ -1378,7 +1376,7 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 			self['list'].setList(res)
 			self.piclist = res
 			self.getInfo()
-			self['searchinfo'].setText("%s" % self.mname)
+			self['searchinfo'].setText(self.mname)
 		else:
 			self['searchinfo'].setText(_("TMDb: ") + _("No results found, or does not respond!"))
 
