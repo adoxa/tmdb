@@ -1225,11 +1225,16 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 					json_data_person = tmdb.People(self.id).info(language='en')
 			if "biography" in json_data_person:
 					biography = json_data_person['biography'].encode("utf-8")
-			birthday = birthday if birthday == "" else _("Birthdate:%s, " % birthday)
-			birthplace = birthplace if birthplace == "" else _("Birthplace:%s" % birthplace)
-			gender = gender if gender == "" else _(", Gender:%s" % gender)
-			print("[TMDb] cast person details 1", birthday, " ", birthplace, " ", gender)
-			data = birthday + birthplace + gender + altname + rank + "\n\n" + biography + "\n\n"
+			info = []
+			if birthday:
+				info.append(_("Birthday: %s") % birthday)
+			if birthplace:
+				info.append(_("Birthplace: %s") % birthplace)
+			if gender:
+				info.append(_("Gender: %s") % gender)
+			info = ", ".join(info)
+			print("[TMDb] cast person details 1", info)
+			data = info + altname + rank + "\n\n" + biography + "\n\n"
 			# Participated data
 			json_data_person = tmdb.People(self.id).movie_credits(language=self.lang)
 			json_data_person_tv = tmdb.People(self.id).tv_credits(language=self.lang)
