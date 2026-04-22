@@ -231,7 +231,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		if not isdir(tempDir):
 			mkdir(tempDir)
 
-		print("[TMDb][tmdbScreen] Search for" + self.text)
+		print("[TMDb][tmdbScreen] Search for " + self.text)
 
 		HelpableScreen.__init__(self)
 		self["actions"] = HelpableActionMap(self, "TMDbActions",
