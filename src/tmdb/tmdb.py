@@ -791,17 +791,41 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			self.text = fulldescription
 
 		# FSK
-		fsk = "100"
+		fsk = None
+		aus = None
+		ages = []
 		if self.movie:
-			if 'countries' in json_data_fsk:
-				for country in json_data_fsk['countries']:
-					if str(country['iso_3166_1']) == "DE":
-						fsk = str(country['certification'])
+			key1 = 'countries'
+			key2 = 'certification'
 		else:
-			if 'results' in json_data_fsk:
-				for country in json_data_fsk['results']:
-					if str(country['iso_3166_1']) == "DE":
-						fsk = str(country['rating'])
+			key1 = 'results'
+			key2 = 'rating'
+		if key1 in json_data_fsk:
+			for country in json_data_fsk[key1]:
+				c = str(country['iso_3166_1'])
+				val = country[key2].encode("utf-8")
+				if c == "DE":
+					fsk = val
+				elif c == "AU":
+					aus = val.lower().replace("+", "")
+					if aus == "ma":
+						aus = "ma15"
+					break
+				else:
+					try:
+						ages.append(int(search(r'\d+', val).group(0)))
+					except Exception:
+						pass
+		if aus:
+			fsk = "aus_" + aus
+		elif fsk:
+			fsk = "fsk_" + fsk
+		elif ages:
+			# Take the median age.
+			ages.sort()
+			fsk = "age_" + str(ages[len(ages) // 2])
+		else:
+			fsk = "fsk_100"
 
 		self.showFSK(fsk)
 
@@ -872,7 +896,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			self.decodeBackdrop(backdropSaved)
 
 	def showFSK(self, fsk):
-		self.fsklogo = "/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/fsk_" + fsk + ".png"
+		self.fsklogo = "/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/" + fsk + ".png"
 		self.decodeFsk(self.fsklogo)
 
 	def ok(self):
