@@ -1035,17 +1035,24 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 					self['searchinfo'].setText(_("TMDb: ") + _("No results found, or does not respond!"))
 					return
 				if json_data_seasons:
-					seasoncnt = 1
+					total = len(json_data_seasons['seasons'])
+					progress = total > 1
+					if progress:
+						count = 1
+						loading = _("TMDb: ") + _("Loading...")
 					for season in json_data_seasons['seasons']:
-						date = " "
+						if progress:
+							self['searchinfo'].setText("%s (%d/%d)" % (loading, count, total))
+							count += 1
+						date = ""
 						# print"######", season
 						seasoncnt = season['season_number']
 						# print"#########", str(season['season_number'])
 						# fid = str(season['id'])
 						title = season['name'].encode("utf-8")
 						if season['air_date'] is not None:
-							date = "(" + str(season['air_date'])[:4] + ")"
-						res.append(((title + " " + date, "None", "", None, None),))
+							date = " (" + str(season['air_date'])[:4] + ")"
+						res.append(((title + date, "None", "", None, None),))
 						json_data_season = tmdb.TV_Seasons(self.id, seasoncnt).credits(language=self.lang)
 						if json_data_season:
 							for casts in json_data_season['cast']:
@@ -1372,7 +1379,15 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 			self['searchinfo'].setText(_("TMDb: ") + _("No results found, or does not respond!"))
 			return
 		if json_data_seasons:
+			total = len(json_data_seasons['seasons'])
+			progress = total > 1
+			if progress:
+				count = 1
+				loading = _("TMDb: ") + _("Loading...")
 			for seasons in json_data_seasons['seasons']:
+				if progress:
+					self['searchinfo'].setText("%s (%d/%d)" % (loading, count, total))
+					count += 1
 				print("[TMDb] Season: %s" % seasons['season_number'])
 				fid = str(seasons['id'])
 				season = seasons['season_number']
