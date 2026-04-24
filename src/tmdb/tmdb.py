@@ -15,6 +15,7 @@ from base64 import b64decode
 from os import mkdir, remove
 from os.path import exists, isdir
 from re import search, sub, I, S
+from time import localtime, strptime
 
 from Components.ActionMap import HelpableActionMap
 from Components.Label import Label
@@ -1196,10 +1197,11 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 			self.mname = json_data_person['name'].encode("utf-8")
 
 			# Personal data
-			birthday = birthplace = gender = altname = rank = biography = ""
+			birthday = deathday = birthplace = gender = altname = rank = biography = ""
 			if "birthday" in json_data_person and json_data_person['birthday'] is not None:
 				birthday = json_data_person['birthday'].encode("utf-8")
-
+			if "deathday" in json_data_person and json_data_person['deathday'] is not None:
+				deathday = json_data_person['deathday'].encode("utf-8")
 			if "place_of_birth" in json_data_person and json_data_person['place_of_birth'] is not None:
 				birthplace = json_data_person['place_of_birth'].encode("utf-8")
 			if "gender" in json_data_person:
@@ -1211,30 +1213,44 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 				else:
 					gender = ""
 # print("[TMDb]", json_data_person["also_known_as"])
-			if "also_known_as" in json_data_person and json_data_person["also_known_as"] != []:
-				altname = "\n" + _("Known as: ") + json_data_person['also_known_as'][0].encode("utf-8")
+			if "also_known_as" in json_data_person and json_data_person["also_known_as"]:
+				altname = _("Known as: ") + json_data_person['also_known_as'][0].encode("utf-8")
 				if len(json_data_person['also_known_as']) > 1:
-					altname = altname + ", " + json_data_person['also_known_as'][1].encode("utf-8")
-
-			if "popularity'" in json_data_person:
-				rank = "\n" + _("Popularity") + ": " + json_data_person['popularity'].encode("utf-8")
+					altname += ", " + json_data_person['also_known_as'][1].encode("utf-8")
 
 			if "biography" in json_data_person:
 				biography = json_data_person['biography'].encode("utf-8")
 			if biography == "":
-					json_data_person = tmdb.People(self.id).info(language='en')
+				json_data_person = tmdb.People(self.id).info(language='en')
 			if "biography" in json_data_person:
-					biography = json_data_person['biography'].encode("utf-8")
+				biography = json_data_person['biography'].encode("utf-8")
 			info = []
+			age = ""
 			if birthday:
-				info.append(_("Birthday: %s") % birthday)
+				born = strptime(birthday, "%Y-%m-%d")
+				stop = strptime(deathday, "%Y-%m-%d") if deathday else localtime()
+				age = stop.tm_year - born.tm_year
+				if stop.tm_mon < born.tm_mon:
+					age -= 1
+				elif stop.tm_mon == born.tm_mon and stop.tm_day < born.tm_day:
+					age -= 1
+				age = " (%d)" % age
+				info.append(_("Born: %s%s") % (birthday, "" if deathday else age))
 			if birthplace:
 				info.append(_("Birthplace: %s") % birthplace)
+			if deathday:
+				info.append(_("Died: %s%s") % (deathday, age))
 			if gender:
 				info.append(_("Gender: %s") % gender)
-			info = ", ".join(info)
-			print("[TMDb] cast person details 1", info)
-			data = info + altname + rank + "\n\n" + biography + "\n\n"
+			if altname:
+				info.append(altname)
+			if "popularity" in json_data_person:
+				info.append(_("Popularity: %s") % json_data_person['popularity'])
+			data = "\n".join(info)
+			# print("[TMDb] cast person details 1", data)
+			if data and biography:
+				data += "\n\n"
+			data += biography
 			# Participated data
 			json_data_person = tmdb.People(self.id).movie_credits(language=self.lang)
 			json_data_person_tv = tmdb.People(self.id).tv_credits(language=self.lang)
@@ -1244,34 +1260,40 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 			release_date = title = character = first_air_date = name = ""
 			if "cast" in json_data_person:
 				for cast in json_data_person['cast']:
-					if "release_date" in cast:
+					if "release_date" in cast and cast['release_date']:
 						release_date = cast['release_date'].encode("utf-8")
+					else:
+						release_date = "????-??-??"
 					if "title" in cast:
 						title = cast['title'].encode("utf-8")
 					if "character" in cast:
 						character = cast['character'].encode("utf-8")
-					datacm = release_date + " " + title + "  (" + character + ")" if character != '' else release_date + " " + title
+					datacm = release_date + " " + title + " (" + character + ")" if character != '' else release_date + " " + title
 					data_movies.append(datacm)
 # print("[tmdbScreenPerson][tmdbsearch]data_movies]", data_movies)
 			# Participated in TV
 			if "cast" in json_data_person_tv:
 				for cast in json_data_person_tv['cast']:
-					if "first_air_date" in cast:
+					if "first_credit_air_date" in cast and cast['first_credit_air_date']:
+						first_air_date = cast['first_credit_air_date'].encode("utf-8")
+					elif "first_air_date" in cast and cast['first_air_date']:
 						first_air_date = cast['first_air_date'].encode("utf-8")
+					else:
+						first_air_date = "????-??-??"
 					if "name" in cast:
 						name = cast['name'].encode("utf-8")
 					if "character" in cast:
 						character = cast['character'].encode("utf-8")
-					datactv = first_air_date + " " + name + "  (" + character + ") - TV" if character else first_air_date + " " + name + " - TV"
+					datactv = first_air_date + " " + name + " (" + character + ") - TV" if character else first_air_date + " " + name + " - TV"
 					data_movies.append(datactv)
 # print("[tmdbScreenPerson][tmdbsearch]data_movies+TV]", data_movies)
 
 			data_movies.sort(reverse=True)
-			cast_movies = ""
-			for cast in data_movies:
-				cast_movies += cast + '\n'
-
-			data = data + "\n" + _("Known for:") + "\n" + cast_movies
+			cast_movies = "\n".join(data_movies)
+			if cast_movies:
+				if data:
+					data += "\n\n"
+				data += _("Known for:") + "\n" + cast_movies
 			self['fulldescription'].setText(data)
 			self['searchinfo'].setText(self.mname)
 		else:
