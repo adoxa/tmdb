@@ -43,7 +43,7 @@ from PIL import Image
 from twisted.internet.reactor import callInThread
 
 from . import tmdbsimple as tmdb
-from .__init__ import _
+from .__init__ import _, _s
 from .skins import tmdbScreenSkin, tmdbScreenMovieSkin, tmdbScreenPeopleSkin, tmdbScreenPersonSkin, tmdbScreenSeasonSkin
 
 from boxbranding import getImageDistro
@@ -651,13 +651,12 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			print("[TMDb][tmdbScreenMovie]1 tmdb read fail", e)
 			self['searchinfo'].setText(_("TMDb: ") + _("No results found, or does not respond!"))
 			return
-		year = vote_average = vote_count = runtime = country_string = genre_string = subtitle = cast_string = ""
+		year = vote_average = vote_count = runtime = country_string = genre_string = subtitle = cast_string = season = ""
 		crew_string = director = author = studio_string = ""
 
 		self.trailer = videos["results"] if TrailerSupport and videos else None
 
 		# Year
-
 		if 'release_date' in json_data:
 			year = str(json_data['release_date'])[:4]
 			self['year'].setText(year)
@@ -676,8 +675,8 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		# Runtime
 		if 'runtime' in json_data:
 			runtime = str(json_data['runtime'])
-			self['runtime'].setText("%s min." % runtime)
-			runtime = ", " + runtime + " min."
+			runtime += " min."
+			self['runtime'].setText(runtime)
 
 		# Country
 		if 'production_countries' in json_data:
@@ -691,14 +690,14 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			# genre_count = len(json_data['genres'])
 			for genre in json_data['genres']:
 				genre_string += genre['name'].encode("utf-8") + ", "
-			self['genre'].setText(genre_string[:-2])
+			genre_string = genre_string[:-2]
+			self['genre'].setText(genre_string)
 
 		# Subtitle
 		if 'tagline' in json_data:
 			subtitle = json_data['tagline'].encode("utf-8")
 			if subtitle:
 				self['subtitle'].setText(subtitle)
-				subtitle += "\n"
 
 		# Cast
 		if 'cast' in json_data_cast:
@@ -707,9 +706,9 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 				cast_char = cast['character'].encode("utf-8")
 				castx = cast_name if cast_char == "" else cast_name + " (" + cast_char + ")"
 				cast_string += castx + "\n"
+			cast_string = cast_string[:-1]
 
 		# Crew
-
 		if 'crew' in json_data_cast:
 			for crew in json_data_cast['crew']:
 				crew_name = crew['name'].encode("utf-8")
@@ -720,6 +719,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 					director += crew_name + ", "
 				if crew_job == "Screenplay" or crew_job == "Writer":
 					author += crew_name + ", "
+			crew_string = crew_string[:-1]
 			director = director[:-2]
 			author = author[:-2]
 			self['director'].setText(director)
@@ -735,9 +735,9 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		#
 		# modify Data for TV/Series
 		#
-		season = year = country_string = director = studio_string = runtime = episodes = ""
-
 		if not self.movie:
+			year = country_string = director = studio_string = runtime = episodes = ""
+
 			# Year
 			if 'first_air_date' in json_data:
 				year = str(json_data['first_air_date'])[:4]
@@ -768,9 +768,8 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			# Runtime
 			seasons = json_data.get("number_of_seasons", "")
 			episodes = json_data.get("number_of_episodes", "")
-			runtime = "%s %s / %s %s" % (seasons, _("Seasons"), episodes, _("Episodes"))
+			runtime = "%s %s / %s %s" % (seasons, _s("Season", "Seasons", seasons), episodes, _s("Episode", "Episodes", episodes))
 			self['runtime'].setText(runtime)
-			runtime = ", " + runtime
 
 			# Series Description
 			if 'seasons' in json_data:
@@ -782,13 +781,18 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		description = ""
 		if 'overview' in json_data:
 			description = json_data['overview'].encode("utf-8")
-			description = description + "\n\n" + cast_string + "\n" + crew_string
-			self['description'].setText(description)
 
-			movieinfo = "%s%s %s %s" % (genre_string, country_string, year, runtime)
-			fulldescription = subtitle + movieinfo + "\n\n" + description + "\n" + season
-			self['fulldescription'].setText(fulldescription)
-			self.text = fulldescription
+		description = [info for info in (description, cast_string, crew_string) if info]
+		description = "\n\n".join(description)
+		self['description'].setText(description)
+
+		movieinfo = [info for info in (genre_string, country_string, year, runtime) if info]
+		movieinfo = ", ".join(movieinfo)
+
+		fulldescription = [info for info in (subtitle, movieinfo, description, season) if info]
+		fulldescription = "\n\n".join(fulldescription)
+		self['fulldescription'].setText(fulldescription)
+		self.text = fulldescription
 
 		# FSK
 		fsk = None

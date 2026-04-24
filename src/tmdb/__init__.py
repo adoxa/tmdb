@@ -19,6 +19,14 @@ def _(txt):
 	return t
 
 
+def _s(singular, plural, n):
+	t = gettext.dngettext(PluginLanguageDomain, singular, plural, n)
+	if t in (singular, plural):
+# print("[TMDb] fallback to default Enigma2 Translation for %s, %s, %d" % (singular, plural, n)
+		t = gettext.ngettext(singular, plural, n)
+	return t
+
+
 localeInit()
 language.addCallback(localeInit)
 
