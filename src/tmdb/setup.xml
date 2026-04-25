@@ -6,6 +6,6 @@
 		<item level="0" text="Cover Resolution:" description="Cover Resolution:">config.plugins.tmdb.coverQuality</item>
 		<item level="0" text="Backdrop Resolution:" description="Backdrop Resolution:">config.plugins.tmdb.backdropQuality</item>
 		<item level="0" text="Check SSL certificate:" description="Check SSL certificate:">config.plugins.tmdb.firsthit</item>
-		<item level="0" text="TMDb API Key:" description="TMDb API Key:">config.plugins.tmdb.apiKey</item>
+		<item level="0" text="TMDB API Key:" description="TMDB API Key:">config.plugins.tmdb.apiKey</item>
 	</setup>
 </setupxml>

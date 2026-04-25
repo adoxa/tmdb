@@ -2,7 +2,7 @@ from enigma import getDesktop
 
 if getDesktop(0).size().width() >= 1920:
 	tmdbScreenSkin = """
-			<screen position="30,90" size="1860,970" title="TMDb - The Movie Database" >
+			<screen position="30,90" size="1860,970" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" position="20,30" size="1350,40" font="Regular; 32" foregroundColor="#00fff000" transparent="1" />
 				<widget name="list" position="20,90" size="1350,800" itemHeight="40" transparent="1" scrollbarMode="showNever"/>
 				<widget name="cover" position="1500,250" size="320,480" alphatest="blend" />
@@ -20,7 +20,7 @@ if getDesktop(0).size().width() >= 1920:
 			</screen>"""
 
 	tmdbScreenMovieSkin = """
-			<screen position="30,90" size="1860,970" title="TMDb - The Movie Database" >
+			<screen position="30,90" size="1860,970" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" position="20,30" size="1350,40" font="Regular; 32" foregroundColor="#00fff000" transparent="1" />
 				<widget name="fulldescription" position="20,90" size="950,800" font="Regular; 28" transparent="1"/>
 				<widget name="cover" position="1500,250" size="320,480" alphatest="blend" />
@@ -62,7 +62,7 @@ if getDesktop(0).size().width() >= 1920:
 			</screen>"""
 
 	tmdbScreenPeopleSkin = """
-			<screen position="30,90" size="1860,970" title="TMDb - The Movie Database" >
+			<screen position="30,90" size="1860,970" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" position="20,30" size="1350,40" font="Regular; 32" foregroundColor="#00fff000" transparent="1" />
 				<widget name="list" position="20,90" size="1350,800" itemHeight="40" transparent="1" scrollbarMode="showNever"/>
 				<widget name="cover" position="1500,250" size="320,480" alphatest="blend" />
@@ -81,7 +81,7 @@ if getDesktop(0).size().width() >= 1920:
 			</screen>"""
 
 	tmdbScreenPersonSkin = """
-			<screen position="30,90" size="1860,970" title="TMDb - The Movie Database" >
+			<screen position="30,90" size="1860,970" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" position="20,30" size="1350,40" font="Regular; 32" foregroundColor="#00fff000" transparent="1" />
 				<widget name="fulldescription" position="20,90" size="1350,800" font="Regular;28" transparent="1"/>
 				<widget name="cover" position="1500,250" size="320,480" alphatest="blend" />
@@ -97,7 +97,7 @@ if getDesktop(0).size().width() >= 1920:
 			</screen>"""
 
 	tmdbScreenSeasonSkin = """
-			<screen position="30,90" size="1860,970" title="TMDb - The Movie Database" >
+			<screen position="30,90" size="1860,970" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" position="20,30" size="1350,40" font="Regular; 32" foregroundColor="#00fff000" transparent="1" />
 				<widget name="list" position="20,90" size="950,400" itemHeight="40" transparent="1" scrollbarMode="showNever"/>
 				<widget name="cover" position="1000,90" size="848,480" alphatest="blend" />
@@ -117,7 +117,7 @@ if getDesktop(0).size().width() >= 1920:
 
 else:
 	tmdbScreenSkin = """
-			<screen position="40,80" size="1200,600" title="TMDb - The Movie Database" >
+			<screen position="40,80" size="1200,600" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" position="20,10" size="1180,30" font="Regular;24" foregroundColor="#00fff000" transparent="1"/>
 				<widget name="list" position="10,60" size="800,480" itemHeight="40" scrollbarMode="showOnDemand" transparent="1"/>
 				<widget name="cover" position="860,180" size="250,375" alphatest="blend"/>
@@ -135,7 +135,7 @@ else:
 			</screen>"""
 
 	tmdbScreenMovieSkin = """
-			<screen position="40,80" size="1200,600" title="TMDb - The Movie Database">
+			<screen position="40,80" size="1200,600" title="TMDB - The Movie Database">
 				<widget name="searchinfo" position="10,10" size="930,30" font="Regular;24" foregroundColor="#00fff000" transparent="1"/>
 				<widget name="fulldescription" position="10,60" size="620,490" font="Regular;24" transparent="1"/>
 				<widget name="cover" position="950,30" size="200,300" alphatest="blend"/>
@@ -176,7 +176,7 @@ else:
 			</screen>"""
 
 	tmdbScreenPeopleSkin = """
-				<screen position="40,80" size="1200,600" title="TMDb - The Movie Database" >
+				<screen position="40,80" size="1200,600" title="TMDB - The Movie Database" >
 					<widget name="searchinfo" zPosition="10" position="20,10" size="1180,40" font="Regular;24" foregroundColor="#00fff000" transparent="1"/>
 					<widget name="list" position="10,60" size="900,480" itemHeight="40" scrollbarMode="showOnDemand" transparent="1"/>
 					<widget name="cover" position="950,60" size="200,300" alphatest="blend"/>
@@ -194,7 +194,7 @@ else:
 				</screen>"""
 
 	tmdbScreenPersonSkin = """
-			<screen position="40,80" size="1200,600" title="TMDb - The Movie Database">
+			<screen position="40,80" size="1200,600" title="TMDB - The Movie Database">
 				<widget name="searchinfo" position="10,10" size="930,30" font="Regular;24" foregroundColor="#00fff000" transparent="1"/>
 				<widget name="fulldescription" position="10,60" size="900,490" font="Regular;24" transparent="1"/>
 				<widget name="cover" position="950,60" size="200,300" alphatest="blend"/>
@@ -209,7 +209,7 @@ else:
 			</screen>"""
 
 	tmdbScreenSeasonSkin = """
-			<screen position="40,80" size="1200,600" title="TMDb - The Movie Database" >
+			<screen position="40,80" size="1200,600" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" zPosition="10" position="20,10" size="1180,40" font="Regular;24" foregroundColor="#00fff000" transparent="1"/>
 				<widget name="list" position="10,60" size="480,240" itemHeight="40" scrollbarMode="showOnDemand" transparent="1"/>
 				<widget name="cover" position="550,60" size="530,300" zPosition="10" alphatest="blend"/>

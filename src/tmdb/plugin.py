@@ -20,8 +20,8 @@ from .__init__ import _
 from . import tmdb
 
 
-pname = "TMDb"
-pdesc = _("Show movie details from TMDb")
+pname = "TMDB"
+pdesc = _("Show movie details from TMDB")
 pversion = "1.0.1"
 pdate = "20230711"
 
@@ -54,8 +54,8 @@ def movielist(session, service, **kwargs):
 		path = ""
 	else:
 		eventName = info.getName(service)
-	print("[TMDb] eventName", eventName)
-	print("[TMDb] path", path)
+	print("[TMDB] eventName", eventName)
+	print("[TMDB] path", path)
 	session.open(tmdb.tmdbScreen, eventName, path)
 
 
@@ -66,7 +66,7 @@ def eventinfo(session, eventName="", **kwargs):
 			info = s.info()
 			event = info.getEvent(0)  # 0 = now, 1 = next
 			eventName = event and event.getEventName() or ''
-	print("[TMDb] eventName", eventName)
+	print("[TMDB] eventName", eventName)
 	session.open(tmdb.tmdbScreen, eventName)
 
 
@@ -77,13 +77,13 @@ def channelSelectionContextMenu(session, service=None, *args, **kwargs):
 		eventName = event and event.getEventName() or ''
 		session.open(tmdb.tmdbScreen, eventName)
 	except Exception as e:
-		print("[TMDb] Error: channelSelectionContextMenu", e)
+		print("[TMDB] Error: channelSelectionContextMenu", e)
 
 
 def Plugins(**kwargs):
 	pList = [
-			PluginDescriptor(name="TMDb", description=_("TMDb search"), where=PluginDescriptor.WHERE_MOVIELIST, fnc=movielist, needsRestart=False),
-			PluginDescriptor(name=_("TMDb search"), description=_("TMDb search"), where=PluginDescriptor.WHERE_CHANNEL_CONTEXT_MENU, needsRestart=False, fnc=channelSelectionContextMenu),
-			PluginDescriptor(name=_("TMDb search"), description=_("The Movie Database gives detailed information about the selected program or movie."), where=PluginDescriptor.WHERE_EVENTINFO, fnc=eventinfo, needsRestart=False)
+			PluginDescriptor(name="TMDB", description=_("TMDB search"), where=PluginDescriptor.WHERE_MOVIELIST, fnc=movielist, needsRestart=False),
+			PluginDescriptor(name=_("TMDB search"), description=_("TMDB search"), where=PluginDescriptor.WHERE_CHANNEL_CONTEXT_MENU, needsRestart=False, fnc=channelSelectionContextMenu),
+			PluginDescriptor(name=_("TMDB search"), description=_("The Movie Database gives detailed information about the selected program or movie."), where=PluginDescriptor.WHERE_EVENTINFO, fnc=eventinfo, needsRestart=False)
 			]
 	return pList
