@@ -80,10 +80,15 @@ def channelSelectionContextMenu(session, service=None, *args, **kwargs):
 		print("[TMDB] Error: channelSelectionContextMenu", e)
 
 
+def setup(session, **kwargs):
+	session.open(tmdb.tmdbConfigScreen)
+
+
 def Plugins(**kwargs):
 	pList = [
 			PluginDescriptor(name="TMDB", description=_("TMDB search"), where=PluginDescriptor.WHERE_MOVIELIST, fnc=movielist, needsRestart=False),
 			PluginDescriptor(name=_("TMDB search"), description=_("TMDB search"), where=PluginDescriptor.WHERE_CHANNEL_CONTEXT_MENU, needsRestart=False, fnc=channelSelectionContextMenu),
-			PluginDescriptor(name=_("TMDB search"), description=_("The Movie Database gives detailed information about the selected program or movie."), where=PluginDescriptor.WHERE_EVENTINFO, fnc=eventinfo, needsRestart=False)
+			PluginDescriptor(name=_("TMDB search"), description=_("The Movie Database gives detailed information about the selected program or movie."), where=PluginDescriptor.WHERE_EVENTINFO, fnc=eventinfo, needsRestart=False),
+			PluginDescriptor(name=_("TMDB settings"), description=_("Settings for The Movie Database."), icon="tmdb.png", where=PluginDescriptor.WHERE_PLUGINMENU, fnc=setup, needsRestart=False)
 			]
 	return pList
