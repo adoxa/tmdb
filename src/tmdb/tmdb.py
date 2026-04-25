@@ -218,7 +218,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		tmdb.API_KEY = b64decode('ZDQyZTZiODIwYTE1NDFjYzY5Y2U3ODk2NzFmZWJhMzk=')
 		if config.plugins.tmdb.apiKey.value != "intern":
 			tmdb.API_KEY = config.plugins.tmdb.apiKey.value
-# print("[TMDB][tmdbScreen] API Key User: " + str(tmdb.API_KEY))
+		# print("[TMDB][tmdbScreen] API Key User: " + str(tmdb.API_KEY))
 		self.cert = config.plugins.tmdb.cert.value
 		self.text = cleanText(str(text))
 		self.saveFilename = str(path)
@@ -319,10 +319,10 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 			json_data = tmdb.Movies(self.id).recommendations(page=self.page, language=self.lang)
 		elif self.actcinema == BEST_RATED_MOVIES:
 			json_data = tmdb.Movies().top_rated(page=self.page, language=self.lang)
-# print("[TMDB][tmdbSearch] json output\n", json_data)
+			# print("[TMDB][tmdbSearch] json output\n", json_data)
 		if json_data and json_data['results']:
 			self.totalpages = json_data['total_pages']
-# print("[TMDB][tmdbSearch] results", json_data)
+			# print("[TMDB][tmdbSearch] results", json_data)
 
 			for IDs in json_data['results']:
 				self.count += 1
@@ -355,7 +355,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 
 				if fid or title or media:
 					res.append(((title, url_cover, media, fid, url_backdrop),))
-# print("[TMDB][tmdbSearch] res", res)
+			# print("[TMDB][tmdbSearch] res", res)
 			if res:
 				self['list'].setList(res)
 				self.piclist = res
@@ -624,13 +624,13 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		try:
 			if self.movie:
 				json_data = tmdb.Movies(self.id).info(language=self.lang)
-# print("[TMDB][tmdbScreenMovie] Movie json_data", json_data)
+				# print("[TMDB][tmdbScreenMovie] Movie json_data", json_data)
 				if json_data and json_data['overview'] == "":
 					json_data = tmdb.Movies(self.id).info(language="en")
 				json_data_cast = tmdb.Movies(self.id).credits(language=self.lang)
-# print("[TMDB][tmdbScreenMovie] Movie json_data_cast", json_data_cast)
+				# print("[TMDB][tmdbScreenMovie] Movie json_data_cast", json_data_cast)
 				json_data_fsk = tmdb.Movies(self.id).releases(language=self.lang)
-# print("[TMDB][tmdbScreenMovie] Movie json_fsk", json_data_fsk)
+				# print("[TMDB][tmdbScreenMovie] Movie json_fsk", json_data_fsk)
 				if TrailerSupport:
 					videos = tmdb.Movies(self.id).videos(language=self.lang)
 					# print("[TMDB][tmdbScreenMovie] Movie videos", videos)
@@ -638,11 +638,11 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 				json_data = tmdb.TV(self.id).info(language=self.lang)
 				if json_data and json_data['overview'] == "":
 					json_data = tmdb.TV(self.id).info(language="en")
-# print("[TMDB][tmdbScreenMovie] TV json_data", json_data)
+				# print("[TMDB][tmdbScreenMovie] TV json_data", json_data)
 				json_data_cast = tmdb.TV(self.id).credits(language=self.lang)
-# print("[TMDB][tmdbScreenMovie] TV json_data_cast", json_data_cast)
+				# print("[TMDB][tmdbScreenMovie] TV json_data_cast", json_data_cast)
 				json_data_fsk = tmdb.TV(self.id).content_ratings(language=self.lang)
-# print("[TMDB][tmdbScreenMovie] TV json_fsk", json_data_fsk)
+				# print("[TMDB][tmdbScreenMovie] TV json_fsk", json_data_fsk)
 				if TrailerSupport:
 					videos = tmdb.TV(self.id).videos(language=self.lang)
 					# print("[TMDB][tmdbScreenMovie] TV videos", videos)
@@ -1042,10 +1042,10 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
 			return
 		if "cast" in json_data_cast and json_data_cast["cast"] is not None:
-# print("json_data_cast", json_data_cast)
+			# print("json_data_cast", json_data_cast)
 			for casts in json_data_cast['cast']:
 				title = date = ""
-# print("json_data_cast - casts", casts)
+				# print("json_data_cast - casts", casts)
 				fid = str(casts['id'])
 				title = casts['name'].encode("utf-8") if casts['character'] == "" else casts['name'].encode("utf-8") + " (" + casts['character'].encode("utf-8") + ")"
 				coverPath = str(casts['profile_path'])
@@ -1228,7 +1228,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
 			return
 		if json_data_person:
-# print("[TMDB]", json_data_person)
+			# print("[TMDB]", json_data_person)
 			self.mname = json_data_person['name'].encode("utf-8")
 
 			# Personal data
@@ -1247,7 +1247,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 					gender = _("male")
 				else:
 					gender = ""
-# print("[TMDB]", json_data_person["also_known_as"])
+			# print("[TMDB]", json_data_person["also_known_as"])
 			if "also_known_as" in json_data_person and json_data_person["also_known_as"]:
 				altname = _("Known as: ") + json_data_person['also_known_as'][0].encode("utf-8")
 				if len(json_data_person['also_known_as']) > 1:
@@ -1291,7 +1291,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 			json_data_person_tv = tmdb.People(self.id).tv_credits(language=self.lang)
 			data_movies = []
 			# Participated in movies
-# print("[tmdbScreenPerson][tmdbsearch]json_data_person, json_data_person_tv]", json_data_person, "   ", json_data_person_tv)
+			# print("[tmdbScreenPerson][tmdbsearch]json_data_person, json_data_person_tv]", json_data_person, "   ", json_data_person_tv)
 			release_date = title = character = first_air_date = name = ""
 			if "cast" in json_data_person:
 				for cast in json_data_person['cast']:
@@ -1305,7 +1305,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 						character = cast['character'].encode("utf-8")
 					datacm = release_date + " " + title + " (" + character + ")" if character != '' else release_date + " " + title
 					data_movies.append(datacm)
-# print("[tmdbScreenPerson][tmdbsearch]data_movies]", data_movies)
+				# print("[tmdbScreenPerson][tmdbsearch]data_movies]", data_movies)
 			# Participated in TV
 			if "cast" in json_data_person_tv:
 				for cast in json_data_person_tv['cast']:
@@ -1321,7 +1321,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 						character = cast['character'].encode("utf-8")
 					datactv = first_air_date + " " + name + " (" + character + ") - TV" if character else first_air_date + " " + name + " - TV"
 					data_movies.append(datactv)
-# print("[tmdbScreenPerson][tmdbsearch]data_movies+TV]", data_movies)
+				# print("[tmdbScreenPerson][tmdbsearch]data_movies+TV]", data_movies)
 
 			data_movies.sort(reverse=True)
 			cast_movies = "\n".join(data_movies)
