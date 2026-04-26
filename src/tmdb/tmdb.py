@@ -283,6 +283,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 	def onFinish(self):
 		if self.text:
 			self.timer = eTimer()
+			self.timer.callback.append(self.ok)
 			callInThread(self.tmdbSearch)
 		else:
 			print("[TMDB][tmdbScreen] no movie found.")
@@ -435,7 +436,6 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		# Only one result, launch details
 		if config.plugins.tmdb.firsthit.value:
 			if self.count == 1:
-				self.timer.callback.append(self.ok)
 				self.timer.start(100, False)
 
 	def ok(self):
