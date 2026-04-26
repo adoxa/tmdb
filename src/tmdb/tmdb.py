@@ -147,6 +147,18 @@ class CoverHelper():
 			self.picloadFsk = ePicLoad()
 			self.picloadFsk.PictureData.get().append(self.showFskCallback)
 
+		self.delayTimer = eTimer()
+
+	def imageURL(self, path):
+		return "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, path)
+
+	def delayDownload(self, url, fileName, onData, onError):
+		self.delayTimer.stop()
+		if self.delayTimer.callback:
+			del self.delayTimer.callback[0]
+		self.delayTimer.callback.append(boundFunction(callInThread, threadDownloadPage, url, fileName, onData, onError))
+		self.delayTimer.start(500, True)
+
 	def decodeCover(self, coverName):
 		size = self['cover'].instance.size()
 		self.picloadCover.setPara((size.width(), size.height(), 1, 1, False, 1, ""))
@@ -346,8 +358,8 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 				if 'backdrop_path' in IDs:
 					backdropPath = str(IDs['backdrop_path'])
 
-				url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
-				url_backdrop = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, backdropPath)
+				url_cover = self.imageURL(coverPath)
+				url_backdrop = self.imageURL(backdropPath)
 
 				if fid or title or media:
 					res.append(((title, url_cover, media, fid, url_backdrop),))
@@ -378,7 +390,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		else:
 			fileName = tempDir + fid + ".jpg"
 			if not exists(fileName):
-				callInThread(threadDownloadPage, url_cover, fileName, boundFunction(self.getData, fileName, self.dataError))
+				self.delayDownload(url_cover, fileName, boundFunction(self.getData, fileName), self.dataError)
 			else:
 				self.showCover(fileName)
 
@@ -1045,7 +1057,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 				title = casts['name'].encode("utf-8") if casts['character'] == "" else casts['name'].encode("utf-8") + " (" + casts['character'].encode("utf-8") + ")"
 				coverPath = str(casts['profile_path'])
 				# cover = tempDir + fid + ".jpg"
-				url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
+				url_cover = self.imageURL(coverPath)
 
 				if fid != "" or title != "":
 					res.append(((title, url_cover, "", fid, None),))
@@ -1083,7 +1095,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 								title = casts['name'].encode("utf-8") if casts['character'] == "" else casts['name'].encode("utf-8") + " (" + casts['character'].encode("utf-8") + ")"
 								coverPath = str(casts['profile_path'])
 								# cover = tempDir + fid + ".jpg"
-								url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
+								url_cover = self.imageURL(coverPath)
 
 								if fid != "" or title != "":
 									res.append((("    " + title, url_cover, "", fid, None),))
@@ -1106,7 +1118,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 		else:
 			fileName = tempDir + fid + ".jpg"
 			if not exists(fileName):
-				callInThread(threadDownloadPage, url_cover, fileName, boundFunction(self.getData, fileName), self.dataError)
+				self.delayDownload(url_cover, fileName, boundFunction(self.getData, fileName), self.dataError)
 			else:
 				self.showCover(fileName)
 
@@ -1421,7 +1433,7 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 				overview = json_data_episodes['overview'].encode("utf-8")
 				coverPath = str(json_data_episodes['poster_path'])
 				# cover = tempDir + fid + ".jpg"
-				url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
+				url_cover = self.imageURL(coverPath)
 				if fid != "" or title != "":
 					res.append(((title, url_cover, overview, fid, None),))
 
@@ -1433,7 +1445,7 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 					overview = names['overview'].encode("utf-8")
 					coverPath = str(names['still_path'])
 					# cover = tempDir + fid + ".jpg"
-					url_cover = "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, coverPath)
+					url_cover = self.imageURL(coverPath)
 					if fid != "" or title != "":
 						res.append(((title, url_cover, overview, fid, None),))
 			self['list'].setList(res)
@@ -1455,7 +1467,7 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 		else:
 			fileName = tempDir + fid + ".jpg"
 			if not exists(fileName):
-				callInThread(threadDownloadPage, url_cover, fileName, boundFunction(self.getData, fileName), self.dataError)
+				self.delayDownload(url_cover, fileName, boundFunction(self.getData, fileName), self.dataError)
 			else:
 				self.showCover(fileName)
 
