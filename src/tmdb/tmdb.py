@@ -196,7 +196,7 @@ class CoverHelper():
 class createList(MenuList):
 	def __init__(self):
 		MenuList.__init__(self, [], content=eListboxPythonMultiContent)
-		font, size = parameters.get("TMDBListFont", ('Regular', 24))
+		font, size = parameters.get("TMDbListFont", ('Regular', 24))
 		self.l.setFont(0, gFont(font, size))
 		self.l.setItemHeight(30)
 		self.l.setBuildFunc(self.buildList)
@@ -204,7 +204,7 @@ class createList(MenuList):
 	def buildList(self, entry):
 		# width = self.l.getItemSize().width()
 		res = [None]
-		x, y, w, h = parameters.get("TMDBListName", (5, 1, 1920, 32))
+		x, y, w, h = parameters.get("TMDbListName", (5, 1, 1920, 32))
 		res.append((eListboxPythonMultiContent.TYPE_TEXT, x, y, w, h, 0, RT_HALIGN_LEFT | RT_VALIGN_CENTER, entry[0]))
 		return res
 
@@ -243,7 +243,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		print("[TMDB][tmdbScreen] Search for " + self.text)
 
 		HelpableScreen.__init__(self)
-		self["actions"] = HelpableActionMap(self, "TMDBActions",
+		self["actions"] = HelpableActionMap(self, "TMDbActions",
 			{
 				"ok": (self.ok, _("Show details")),
 				"cancel": (self.cancel, _("Exit")),
@@ -530,7 +530,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		self.saveFilename = saveFilename
 
 		HelpableScreen.__init__(self)
-		self["actions"] = HelpableActionMap(self, "TMDBActions",
+		self["actions"] = HelpableActionMap(self, "TMDbActions",
 			{
 				"ok": (self.ok, _("Cast")),
 				"cancel": (self.cancel, _("Exit")),
@@ -1024,7 +1024,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 		self.covername = noCover
 
 		HelpableScreen.__init__(self)
-		self["actions"] = HelpableActionMap(self, "TMDBActions",
+		self["actions"] = HelpableActionMap(self, "TMDbActions",
 			{
 				"ok": (self.ok, _("Show details")),
 				"cancel": (self.cancel, _("Exit")),
@@ -1222,7 +1222,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 		self.id = fid
 
 		HelpableScreen.__init__(self)
-		self["actions"] = HelpableActionMap(self, "TMDBActions",
+		self["actions"] = HelpableActionMap(self, "TMDbActions",
 			{
 				"cancel": (self.cancel, _("Exit")),
 				"up": (self.keyLeft, _("Selection up")),
@@ -1393,7 +1393,7 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 		self.movie = self.media == "movie"
 
 		HelpableScreen.__init__(self)
-		self["actions"] = HelpableActionMap(self, "TMDBActions",
+		self["actions"] = HelpableActionMap(self, "TMDbActions",
 			{
 				"ok": (self.ok, _("Show details")),
 				"cancel": (self.cancel, _("Exit")),
