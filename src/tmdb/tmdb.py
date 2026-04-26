@@ -196,7 +196,7 @@ class CoverHelper():
 class createList(MenuList):
 	def __init__(self):
 		MenuList.__init__(self, [], content=eListboxPythonMultiContent)
-		font, size = parameters.get("TMDBListFont", ('Regular', 25))
+		font, size = parameters.get("TMDBListFont", ('Regular', 24))
 		self.l.setFont(0, gFont(font, size))
 		self.l.setItemHeight(30)
 		self.l.setBuildFunc(self.buildList)
@@ -204,7 +204,7 @@ class createList(MenuList):
 	def buildList(self, entry):
 		# width = self.l.getItemSize().width()
 		res = [None]
-		x, y, w, h = parameters.get("TMDBListName", (5, 1, 1920, 40))
+		x, y, w, h = parameters.get("TMDBListName", (5, 1, 1920, 32))
 		res.append((eListboxPythonMultiContent.TYPE_TEXT, x, y, w, h, 0, RT_HALIGN_LEFT | RT_VALIGN_CENTER, entry[0]))
 		return res
 
@@ -268,6 +268,13 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		self['key_blue'] = Label(_("More"))
 		self["key_menu"] = StaticText(_("MENU"))  # auto menu button
 		self['list'] = createList()
+		self['overview'] = Label("")
+		self['title'] = Label("-")
+		self['title_txt'] = Label(_("Title:"))
+		self['lang'] = Label("-")
+		self['lang_txt'] = Label(_("Language:"))
+		self['rating'] = Label("-")
+		self['rating_txt'] = Label(_("Rating:"))
 
 		CoverHelper.__init__(self)
 
@@ -361,8 +368,21 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 				url_cover = self.imageURL(coverPath)
 				url_backdrop = self.imageURL(backdropPath)
 
+				otitle = lang = rating = "-"
+				overview = ""
+				if 'original_title' in IDs:
+					otitle = IDs['original_title'].encode("utf-8")
+				elif 'original_name' in IDs:
+					otitle = IDs['original_name'].encode("utf-8")
+				if 'original_language' in IDs:
+					lang = str(IDs['original_language'])
+				if 'vote_average' in IDs:
+					rating = "%s (%s)" % (IDs['vote_average'], IDs['vote_count'])
+				if 'overview' in IDs:
+					overview = IDs['overview'].encode("utf-8")
+
 				if fid or title or media:
-					res.append(((title, url_cover, media, fid, url_backdrop),))
+					res.append(((title, url_cover, media, fid, url_backdrop, otitle, lang, rating, overview),))
 			# print("[TMDB][tmdbSearch] res", res)
 			if res:
 				self['list'].setList(res)
@@ -382,8 +402,13 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 				self['searchinfo'].setText(_("TMDB: ") + _("No results for %s") % self.text)
 
 	def getInfo(self):
-		url_cover = self['list'].getCurrent()[1]
-		fid = self['list'].getCurrent()[3]
+		current = self['list'].getCurrent()
+		url_cover = current[1]
+		fid = current[3]
+		self['title'].setText(current[5])
+		self['lang'].setText(current[6])
+		self['rating'].setText(current[7])
+		self['overview'].setText(current[8])
 
 		if url_cover.endswith("None"):
 			self.showCover(noCover)

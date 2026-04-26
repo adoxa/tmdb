@@ -4,8 +4,15 @@ if getDesktop(0).size().width() >= 1920:
 	tmdbScreenSkin = """
 			<screen position="30,90" size="1860,970" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" position="20,30" size="1350,40" font="Regular; 32" foregroundColor="#00fff000" transparent="1" />
-				<widget name="list" position="20,90" size="1350,800" itemHeight="40" transparent="1" scrollbarMode="showNever"/>
-				<widget name="cover" position="1500,250" size="320,480" alphatest="blend" />
+				<widget name="list" position="20,90" size="1250,700" itemHeight="40" transparent="1" scrollbarMode="showNever"/>
+				<widget name="cover" position="1470,90" size="320,480" alphatest="blend" />
+				<widget name="title_txt" position="1300,600" size="170,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="title" position="1470,600" size="370,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="lang_txt" position="1300,640" size="170,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="lang" position="1470,640" size="370,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="rating_txt" position="1300,680" size="170,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="rating" position="1470,680" size="370,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="overview" position="20,800" size="1250,90" font="Regular;25" transparent="1"/>
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop.jpg" position="0,0" size="1920,1080" zPosition="-5" scale="1" alphatest="blend" />
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop_dark.png" position="0,0" size="1920,1080" zPosition="-4" alphatest="blend" />
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/tmdb.png" position="1585,800" size="150,155" alphatest="blend" />
@@ -119,8 +126,15 @@ else:
 	tmdbScreenSkin = """
 			<screen position="40,80" size="1200,600" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" position="20,10" size="1180,30" font="Regular;24" foregroundColor="#00fff000" transparent="1"/>
-				<widget name="list" position="10,60" size="800,480" itemHeight="40" scrollbarMode="showOnDemand" transparent="1"/>
-				<widget name="cover" position="860,180" size="250,375" alphatest="blend"/>
+				<widget name="list" position="10,60" size="700,384" itemHeight="32" scrollbarMode="showOnDemand" transparent="1"/>
+				<widget name="cover" position="850,60" size="250,375" alphatest="blend"/>
+				<widget name="title_txt" position="730,450" size="110,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="title" position="850,450" size="340,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="lang_txt" position="730,480" size="110,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="lang" position="850,480" size="340,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="rating_txt" position="730,510" size="110,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="rating" position="850,510" size="340,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="overview" position="10,450" size="700,90" font="Regular;20" transparent="1"/>
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop.jpg" position="0,0" size="1280,720" zPosition="-6" scale="1" alphatest="blend" />
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop_dark.png" position="0,0" size="1280,720" zPosition="-4" alphatest="blend" />
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/tmdb.png" position="915,10" size="150,155" zPosition="5" alphatest="blend" />
