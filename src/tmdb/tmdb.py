@@ -782,7 +782,9 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			if 'seasons' in json_data:
 				for seasons in json_data['seasons']:
 					if seasons['season_number'] >= 1:
-						season += "%s %s / %s (%s)\n" % (_("Season"), seasons['season_number'], seasons['episode_count'], str(seasons['air_date'])[:4])
+						syear = str(seasons['air_date'])[:7]
+						syear = "" if syear == "None" else " (%s)" % syear
+						season += "%s %s / %s%s\n" % (_("Season"), seasons['season_number'], seasons['episode_count'], syear)
 
 		# Description
 		description = ""
@@ -1427,9 +1429,9 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 
 				# Episodes
 				json_data_episodes = tmdb.TV_Seasons(self.id, season).info(language=self.lang)
-				titledate = "(" + str(json_data_episodes['air_date'])[:4] + ")"
-				title = json_data_episodes['name'].encode("utf-8")
-				title = "%s %s" % (title, titledate)
+				titledate = str(json_data_episodes['air_date'])[:7]
+				titledate = "" if titledate == "None" else " (%s)" % titledate
+				title = json_data_episodes['name'].encode("utf-8") + titledate
 				overview = json_data_episodes['overview'].encode("utf-8")
 				coverPath = str(json_data_episodes['poster_path'])
 				# cover = tempDir + fid + ".jpg"
