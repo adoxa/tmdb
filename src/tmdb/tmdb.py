@@ -78,9 +78,6 @@ tmdb.REQUESTS_TIMEOUT = (5, 30)
 noCover = "/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/no_cover.jpg"
 tempDir = "/tmp/tmdb/"
 
-if not isdir(tempDir):
-	mkdir(tempDir)
-
 DEFAULT = 0
 CURRENT_MOVIES = 1
 UPCOMING_MOVIES = 2
@@ -222,7 +219,6 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		self.cert = config.plugins.tmdb.cert.value
 		self.text = cleanText(str(text))
 		self.saveFilename = str(path)
-		self.piclist = ""
 		self.covername = noCover
 		self.actcinema = DEFAULT
 		self.searchtitle = (_("TMDB: ") + _("Results for %s"))
@@ -358,7 +354,6 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 			# print("[TMDB][tmdbSearch] res", res)
 			if res:
 				self['list'].setList(res)
-				self.piclist = res
 				if self.actcinema >= 1:
 					self['searchinfo'].setText("%s%s (%s%d/%d) %s" % (_("TMDB: "), str(self.searchtitle), _("page "), self.page, self.totalpages, str(self.title)))
 				else:
@@ -1094,7 +1089,6 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 									res.append((("    " + title, url_cover, "", fid, None),))
 			if res:
 				self['list'].setList(res)
-				self.piclist = res
 				self.getInfo()
 				self['searchinfo'].setText(self.mname)
 			else:
@@ -1358,7 +1352,6 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 		self.id = fid
 		self.media = media
 		self.movie = self.media == "movie"
-		self.piclist = ""
 
 		HelpableScreen.__init__(self)
 		self["actions"] = HelpableActionMap(self, "TMDBActions",
@@ -1444,7 +1437,6 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 					if fid != "" or title != "":
 						res.append(((title, url_cover, overview, fid, None),))
 			self['list'].setList(res)
-			self.piclist = res
 			self.getInfo()
 			self['searchinfo'].setText(self.mname)
 		else:
