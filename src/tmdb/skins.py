@@ -1,17 +1,18 @@
 from enigma import getDesktop
 
 if getDesktop(0).size().width() >= 1920:
+	tmdbListParams = (32, 40, 44)
 	tmdbScreenSkin = """
 			<screen position="30,90" size="1860,970" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" position="20,30" size="1350,40" font="Regular; 32" foregroundColor="#00fff000" transparent="1" />
-				<widget name="list" position="20,90" size="1250,700" itemHeight="40" transparent="1" scrollbarMode="showNever"/>
+				<widget name="list" position="20,90" size="1250,700" itemHeight="40" transparent="1" scrollbarMode="showOnDemand"/>
 				<widget name="cover" position="1470,90" size="320,480" alphatest="blend" />
 				<widget name="title_txt" position="1300,600" size="170,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="title" position="1470,600" size="370,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="title" position="1470,600" size="370,33" noWrap="1" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="lang_txt" position="1300,640" size="170,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="lang" position="1470,640" size="370,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="lang" position="1470,640" size="370,33" noWrap="1" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="rating_txt" position="1300,680" size="170,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="rating" position="1470,680" size="370,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="rating" position="1470,680" size="370,33" noWrap="1" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="overview" position="20,800" size="1250,90" font="Regular;25" transparent="1"/>
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop.jpg" position="0,0" size="1920,1080" zPosition="-5" scale="1" alphatest="blend" />
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop_dark.png" position="0,0" size="1920,1080" zPosition="-4" alphatest="blend" />
@@ -41,21 +42,21 @@ if getDesktop(0).size().width() >= 1920:
 				<widget name="fsk" position="0,0" size="0,0" zPosition="2" font="Regular;27" halign="center" transparent="1"/>
 				<widget name="fsklogo" position="1200,60" size="100,100" zPosition="2" alphatest="blend"/>
 				<widget name="year_txt" position="1000,300" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="year" position="1130,300" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="year" position="1130,300" size="370,33" noWrap="1" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="country_txt" position="1000,335" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="country" position="1130,335" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="country" position="1130,335" size="370,33" noWrap="1" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="runtime_txt" position="1000,365" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="runtime" position="1130,365" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="runtime" position="1130,365" size="370,33" noWrap="1" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="votes_txt" position="1000,395" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="votes" position="1130,395" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="votes" position="1130,395" size="370,33" noWrap="1" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="director_txt" position="1000,425" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="director" position="1130,425" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="director" position="1130,425" size="370,33" noWrap="1" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="author_txt" position="1000,455" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="author" position="1130,455" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="author" position="1130,455" size="370,33" noWrap="1" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="genre_txt" position="1000,485" size="100,33" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="genre" position="1130,485" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="genre" position="1130,485" size="370,33" noWrap="1" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="studio_txt" position="1000,515" size="100,33" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="studio" position="1130,515" size="400,33" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="studio" position="1130,515" size="370,33" noWrap="1" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="subtitle" position="0,0" size="0,0" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="description" position="0,0" size="0,0" zPosition="2" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="key_red" position="225,920" size="280,30" font="Regular; 25" transparent="1" />
@@ -71,7 +72,7 @@ if getDesktop(0).size().width() >= 1920:
 	tmdbScreenPeopleSkin = """
 			<screen position="30,90" size="1860,970" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" position="20,30" size="1350,40" font="Regular; 32" foregroundColor="#00fff000" transparent="1" />
-				<widget name="list" position="20,90" size="1350,800" itemHeight="40" transparent="1" scrollbarMode="showNever"/>
+				<widget name="list" position="20,90" size="1350,800" itemHeight="40" transparent="1" scrollbarMode="showOnDemand"/>
 				<widget name="cover" position="1500,250" size="320,480" alphatest="blend" />
 				<widget name="data" position="0,0" size="0,0" font="Regular;21" />
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop.jpg" position="0,0" size="1920,1080" zPosition="-6" scale="1" alphatest="blend" />
@@ -106,7 +107,7 @@ if getDesktop(0).size().width() >= 1920:
 	tmdbScreenSeasonSkin = """
 			<screen position="30,90" size="1860,970" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" position="20,30" size="1350,40" font="Regular; 32" foregroundColor="#00fff000" transparent="1" />
-				<widget name="list" position="20,90" size="950,400" itemHeight="40" transparent="1" scrollbarMode="showNever"/>
+				<widget name="list" position="20,90" size="950,400" itemHeight="40" transparent="1" scrollbarMode="showOnDemand"/>
 				<widget name="cover" position="1000,90" size="848,480" alphatest="blend" />
 				<widget name="data" position="20,510" size="950,400" font="Regular;28" transparent="1" />
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop.jpg" position="0,0" size="1920,1080" zPosition="-6" scale="1" alphatest="blend" />
@@ -123,17 +124,18 @@ if getDesktop(0).size().width() >= 1920:
 			</screen>"""
 
 else:
+	tmdbListParams = (24, 30, 32)
 	tmdbScreenSkin = """
 			<screen position="40,80" size="1200,600" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" position="20,10" size="1180,30" font="Regular;24" foregroundColor="#00fff000" transparent="1"/>
 				<widget name="list" position="10,60" size="700,384" itemHeight="32" scrollbarMode="showOnDemand" transparent="1"/>
 				<widget name="cover" position="850,60" size="250,375" alphatest="blend"/>
 				<widget name="title_txt" position="730,450" size="110,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="title" position="850,450" size="340,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="title" position="850,450" size="340,25" noWrap="1" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="lang_txt" position="730,480" size="110,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="lang" position="850,480" size="340,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="lang" position="850,480" size="340,25" noWrap="1" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="rating_txt" position="730,510" size="110,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="rating" position="850,510" size="340,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="rating" position="850,510" size="340,25" noWrap="1" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="overview" position="10,450" size="700,90" font="Regular;20" transparent="1"/>
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop.jpg" position="0,0" size="1280,720" zPosition="-6" scale="1" alphatest="blend" />
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop_dark.png" position="0,0" size="1280,720" zPosition="-4" alphatest="blend" />
@@ -162,21 +164,21 @@ else:
 				<widget name="fsk" position="0,0" size="0,0" zPosition="2" font="Regular;22" halign="center" transparent="1"/>
 				<widget name="fsklogo" position="805,60" size="100,100" zPosition="2" alphatest="blend"/>
 				<widget name="year_txt" position="650,300" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="year" position="780,300" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="year" position="780,300" size="400,25" noWrap="1" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="country_txt" position="650,330" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="country" position="780,330" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="country" position="780,330" size="400,25" noWrap="1" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="runtime_txt" position="650,360" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="runtime" position="780,360" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="runtime" position="780,360" size="400,25" noWrap="1" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="votes_txt" position="650,390" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="votes" position="780,390" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="votes" position="780,390" size="400,25" noWrap="1" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="director_txt" position="650,420" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="director" position="780,420" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="director" position="780,420" size="400,25" noWrap="1" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="author_txt" position="650,450" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="author" position="780,450" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="author" position="780,450" size="400,25" noWrap="1" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="genre_txt" position="650,480" size="100,30" font="Regular; 22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="genre" position="780,480" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="genre" position="780,480" size="400,25" noWrap="1" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="studio_txt" position="650,510" size="100,30" font="Regular; 22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
-				<widget name="studio" position="780,510" size="400,25" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
+				<widget name="studio" position="780,510" size="400,25" noWrap="1" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="subtitle" position="0,0" size="0,0" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="description" position="0,0" size="0,0" zPosition="2" font="Regular;22" foregroundColor="#00ffffff" backgroundColor="#00303030" transparent="1"/>
 				<widget name="key_red" position="100,570" size="260,25" font="Regular;20" transparent="1"/>
@@ -225,12 +227,12 @@ else:
 	tmdbScreenSeasonSkin = """
 			<screen position="40,80" size="1200,600" title="TMDB - The Movie Database" >
 				<widget name="searchinfo" zPosition="10" position="20,10" size="1180,40" font="Regular;24" foregroundColor="#00fff000" transparent="1"/>
-				<widget name="list" position="10,60" size="480,240" itemHeight="40" scrollbarMode="showOnDemand" transparent="1"/>
-				<widget name="cover" position="550,60" size="530,300" zPosition="10" alphatest="blend"/>
+				<widget name="list" position="10,60" size="480,360" itemHeight="40" scrollbarMode="showOnDemand" transparent="1"/>
+				<widget name="cover" position="525,60" size="640,360" zPosition="10" alphatest="blend"/>
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop.jpg" position="0,0" size="1280,720" zPosition="-6" scale="1" alphatest="blend" />
 				<widget name="backdrop" position="0,0" size="1280,720" zPosition="-5" alphatest="blend"/>
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop_dark.png" position="0,0" size="1280,720" zPosition="-4" alphatest="blend" />
-				<widget name="data" position="10,360" size="1180,200" font="Regular;21" transparent="1" />
+				<widget name="data" position="10,430" size="1180,130" font="Regular;23" transparent="1" />
 				<widget name="key_red" position="100,570" size="260,25" font="Regular;20" transparent="1"/>
 				<widget name="key_green" position="395,570" size="260,25" font="Regular;20" transparent="1"/>
 				<widget name="key_blue" position="985,570" size="260,25" font="Regular;20" transparent="1"/>

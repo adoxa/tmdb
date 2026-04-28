@@ -44,7 +44,7 @@ from twisted.internet.reactor import callInThread
 
 from . import tmdbsimple as tmdb
 from .__init__ import _, _s
-from .skins import tmdbScreenSkin, tmdbScreenMovieSkin, tmdbScreenPeopleSkin, tmdbScreenPersonSkin, tmdbScreenSeasonSkin
+from .skins import tmdbListParams, tmdbScreenSkin, tmdbScreenMovieSkin, tmdbScreenPeopleSkin, tmdbScreenPersonSkin, tmdbScreenSeasonSkin
 
 from boxbranding import getImageDistro
 
@@ -196,15 +196,15 @@ class CoverHelper():
 class createList(MenuList):
 	def __init__(self):
 		MenuList.__init__(self, [], content=eListboxPythonMultiContent)
-		font, size = parameters.get("TMDbListFont", ('Regular', 24))
+		font, size = parameters.get("TMDbListFont", ('Regular', tmdbListParams[0]))
 		self.l.setFont(0, gFont(font, size))
-		self.l.setItemHeight(30)
+		self.l.setItemHeight(tmdbListParams[1])
 		self.l.setBuildFunc(self.buildList)
 
 	def buildList(self, entry):
 		# width = self.l.getItemSize().width()
 		res = [None]
-		x, y, w, h = parameters.get("TMDbListName", (5, 1, 1920, 32))
+		x, y, w, h = parameters.get("TMDbListName", (5, 1, 1920, tmdbListParams[2]))
 		res.append((eListboxPythonMultiContent.TYPE_TEXT, x, y, w, h, 0, RT_HALIGN_LEFT | RT_VALIGN_CENTER, entry[0]))
 		return res
 
