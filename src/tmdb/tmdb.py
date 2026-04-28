@@ -1061,12 +1061,13 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 		callInThread(self.tmdbSearch)
 
 	def tmdbSearch(self):
+		self.list = []
+		self.seasons_cast = []
 		json_data_cast = []
 		json_data_seasons = []
 		json_data_season = []
 		self.lang = config.plugins.tmdb.lang.value
 		self['searchinfo'].setText(_("TMDB: ") + _("Loading..."))
-		res = []
 		try:
 			if self.movie:
 				json_data_cast = tmdb.Movies(self.id).credits(language=self.lang)
@@ -1088,7 +1089,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 				url_cover = self.imageURL(coverPath)
 
 				if fid != "" or title != "":
-					res.append(((title, url_cover, "", fid, None),))
+					self.list.append([None, ((title, url_cover, fid, None),)])
 
 			if not self.movie:
 				try:
@@ -1114,20 +1115,21 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 						# fid = str(season['id'])
 						title = season['name'].encode("utf-8")
 						if season['air_date'] is not None:
-							date = " (" + str(season['air_date'])[:4] + ")"
-						res.append(((title + date, "None", "", None, None),))
+							date = " (" + str(season['air_date'])[:7] + ")"
+						season_cast = []
 						json_data_season = tmdb.TV_Seasons(self.id, seasoncnt).credits(language=self.lang)
 						if json_data_season:
+							title += " / " + str(len(json_data_season['cast']))
 							for casts in json_data_season['cast']:
 								fid = str(casts['id'])
-								title = casts['name'].encode("utf-8") if casts['character'] == "" else casts['name'].encode("utf-8") + " (" + casts['character'].encode("utf-8") + ")"
+								name = casts['name'].encode("utf-8") if casts['character'] == "" else casts['name'].encode("utf-8") + " (" + casts['character'].encode("utf-8") + ")"
 								coverPath = str(casts['profile_path'])
 								url_cover = self.imageURL(coverPath)
-
-								if fid != "" or title != "":
-									res.append((("    " + title, url_cover, "", fid, None),))
-			if res:
-				self['list'].setList(res)
+								season_cast.append((("    " + name, url_cover, fid, None),))
+						self.list.append([False, ((title + date, "None", None, len(self.list)),)])
+						self.seasons_cast.append(season_cast)
+			if self.list:
+				self.setList()
 				self.getInfo()
 				self['searchinfo'].setText(self.mname)
 			else:
@@ -1135,14 +1137,24 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 		else:
 			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
 
-	def getInfo(self):
-		self['data'].setText("")
-		url_cover = self['list'].getCurrent()[1]
-		fid = self['list'].getCurrent()[3]
+	def setList(self):
+		res = []
+		season = 0
+		for expanded, entry in self.list:
+			res.append(entry)
+			if expanded is not None:
+				if expanded:
+					res += self.seasons_cast[season]
+				season += 1
+		self['list'].setList(res)
 
+	def getInfo(self):
+		# self['data'].setText("")
+		url_cover = self['list'].getCurrent()[1]
 		if url_cover.endswith("None"):
 			self.showCover(noCover)
 		else:
+			fid = self['list'].getCurrent()[2]
 			fileName = tempDir + fid + ".jpg"
 			if not exists(fileName):
 				self.delayDownload(url_cover, fileName, boundFunction(self.getData, fileName), self.dataError)
@@ -1171,11 +1183,13 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 
 	def ok(self):
 		check = self['list'].getCurrent()
-		if check is not None and check[3] is not None:
-			fid = self['list'].getCurrent()[3]
-			self.session.open(tmdbScreenPerson, self.covername, fid)
-		else:
-			self['searchinfo'].setText(_("TMDB: ") + _("No cast details found"))
+		if check is not None:
+			if check[2] is not None:
+				fid = check[2]
+				self.session.open(tmdbScreenPerson, self.covername, fid)
+			else:
+				self.list[check[3]][0] ^= True
+				self.setList()
 
 	def keyLeft(self):
 		check = self['list'].getCurrent()
@@ -1431,7 +1445,8 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 	def tmdbSearch(self):
 		self.lang = config.plugins.tmdb.lang.value
 		self['searchinfo'].setText(_("TMDB: ") + _("Loading..."))
-		res = []
+		self.list = []
+		self.season_eps = []
 		# Seasons
 		try:
 			json_data_seasons = tmdb.TV(self.id).info(language=self.lang)
@@ -1457,13 +1472,13 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 				json_data_episodes = tmdb.TV_Seasons(self.id, season).info(language=self.lang)
 				titledate = str(json_data_episodes['air_date'])[:7]
 				titledate = "" if titledate == "None" else " (%s)" % titledate
-				title = json_data_episodes['name'].encode("utf-8") + titledate
+				title = "%s / %s%s" % (json_data_episodes['name'].encode("utf-8"), len(json_data_episodes['episodes']), titledate)
 				overview = json_data_episodes['overview'].encode("utf-8")
 				coverPath = str(json_data_episodes['poster_path'])
 				url_cover = self.imageURL(coverPath)
-				if fid != "" or title != "":
-					res.append(((title, url_cover, overview, fid, None),))
+				self.list.append([False, ((title, url_cover, overview, fid, len(self.list)),)])
 
+				eps = []
 				for names in json_data_episodes['episodes']:
 					fid = str(names['id'])
 					title = str(names['episode_number'])
@@ -1473,24 +1488,37 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 					coverPath = str(names['still_path'])
 					url_cover = self.imageURL(coverPath)
 					if fid != "" or title != "":
-						res.append(((title, url_cover, overview, fid, None),))
-			self['list'].setList(res)
+						eps.append(((title, url_cover, overview, fid, None),))
+				self.season_eps.append(eps)
+			self.setList()
 			self.getInfo()
 			self['searchinfo'].setText(self.mname)
 		else:
 			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
 
+	def setList(self):
+		res = []
+		season = 0
+		for expanded, entry in self.list:
+			res.append(entry)
+			if expanded is not None:
+				if expanded:
+					res += self.season_eps[season]
+				season += 1
+		self['list'].setList(res)
+
 	def getInfo(self):
-		self['data'].setText("")
+		check = self['list'].getCurrent()
 		try:
-			url_cover = self['list'].getCurrent()[1]
+			url_cover = check[1]
 		except Exception:
 			self.showCover(noCover)
 			return
-		fid = self['list'].getCurrent()[3]
+		self['data'].setText(check[2])
 		if url_cover.endswith("None"):
 			self.showCover(noCover)
 		else:
+			fid = check[3]
 			fileName = tempDir + fid + ".jpg"
 			if not exists(fileName):
 				self.delayDownload(url_cover, fileName, boundFunction(self.getData, fileName), self.dataError)
@@ -1509,7 +1537,6 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 			coverName = noCover
 		if exists(coverName):
 			self.decodeCover(coverName)
-		self.ok()  # Shortcut
 
 	def showBackdrop(self):
 		backdropSaved = tempDir + "backdrop.jpg"
@@ -1518,9 +1545,9 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 
 	def ok(self):
 		check = self['list'].getCurrent()
-		if check is not None:
-			data = self['list'].getCurrent()[2]
-			self['data'].setText(data)
+		if check is not None and check[4] is not None:
+			self.list[check[4]][0] ^= True
+			self.setList()
 
 	def keyLeft(self):
 		check = self['list'].getCurrent()
