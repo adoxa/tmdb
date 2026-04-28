@@ -425,6 +425,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 
 	def dataError(self, error):
 		print("[TMDB] Error: %s" % error)
+		self.showCover(noCover)
 
 	def showCover(self, coverName):
 		if not exists(coverName):
@@ -869,6 +870,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 
 	def dataError(self, error):
 		print("[TMDB] Error: %s" % error)
+		self.showCover(noCover)
 
 	def playTrailer(self, url):
 		if url:
@@ -1083,7 +1085,6 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 				fid = str(casts['id'])
 				title = casts['name'].encode("utf-8") if casts['character'] == "" else casts['name'].encode("utf-8") + " (" + casts['character'].encode("utf-8") + ")"
 				coverPath = str(casts['profile_path'])
-				# cover = tempDir + fid + ".jpg"
 				url_cover = self.imageURL(coverPath)
 
 				if fid != "" or title != "":
@@ -1121,7 +1122,6 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 								fid = str(casts['id'])
 								title = casts['name'].encode("utf-8") if casts['character'] == "" else casts['name'].encode("utf-8") + " (" + casts['character'].encode("utf-8") + ")"
 								coverPath = str(casts['profile_path'])
-								# cover = tempDir + fid + ".jpg"
 								url_cover = self.imageURL(coverPath)
 
 								if fid != "" or title != "":
@@ -1154,6 +1154,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 
 	def dataError(self, error):
 		print("[TMDB] Error: %s" % error)
+		self.showCover(noCover)
 
 	def showCover(self, coverName):
 		if not exists(coverName):
@@ -1459,7 +1460,6 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 				title = json_data_episodes['name'].encode("utf-8") + titledate
 				overview = json_data_episodes['overview'].encode("utf-8")
 				coverPath = str(json_data_episodes['poster_path'])
-				# cover = tempDir + fid + ".jpg"
 				url_cover = self.imageURL(coverPath)
 				if fid != "" or title != "":
 					res.append(((title, url_cover, overview, fid, None),))
@@ -1471,7 +1471,6 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 					title = "%+6s %s" % (title, name)
 					overview = names['overview'].encode("utf-8")
 					coverPath = str(names['still_path'])
-					# cover = tempDir + fid + ".jpg"
 					url_cover = self.imageURL(coverPath)
 					if fid != "" or title != "":
 						res.append(((title, url_cover, overview, fid, None),))
@@ -1503,6 +1502,7 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 
 	def dataError(self, error):
 		print("[TMDB] Error: %s" % error)
+		self.showCover(noCover)
 
 	def showCover(self, coverName):
 		if not exists(coverName):
