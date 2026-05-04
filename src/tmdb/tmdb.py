@@ -258,7 +258,7 @@ class tmdbConfigScreen(Setup):
 class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 	skin = tmdbScreenSkin
 
-	def __init__(self, session, text, path=""):
+	def __init__(self, session, text, path="", results=None, keepTemp=False):
 		Screen.__init__(self, session)
 		tmdb.API_KEY = b64decode('ZDQyZTZiODIwYTE1NDFjYzY5Y2U3ODk2NzFmZWJhMzk=')
 		if config.plugins.tmdb.apiKey.value != "intern":
@@ -267,6 +267,8 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		self.cert = config.plugins.tmdb.cert.value
 		self.text = cleanText(str(text))
 		self.saveFilename = str(path)
+		self.results = results
+		self.keepTemp = keepTemp
 		self.covername = noCover
 		self.actcinema = DEFAULT
 		self.searchtitle = (_("TMDB: ") + _("Results for %s"))
@@ -356,7 +358,9 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		self.count = 0
 		json_data = {}
 		try:
-			if self.actcinema not in (CURRENT_MOVIES, UPCOMING_MOVIES, POPULAR_MOVIES, SIMILAR_MOVIES, RECOMENDED_MOVIES, BEST_RATED_MOVIES):
+			if self.results:
+				json_data = self.results
+			elif self.actcinema not in (CURRENT_MOVIES, UPCOMING_MOVIES, POPULAR_MOVIES, SIMILAR_MOVIES, RECOMENDED_MOVIES, BEST_RATED_MOVIES):
 				search = tmdb.Search()
 				json_data = search.multi(query=self.text, language=self.lang)
 			elif self.actcinema == CURRENT_MOVIES:
@@ -551,7 +555,8 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 			callInThread(self.tmdbSearch)
 
 	def cancel(self):
-		self.delCover()
+		if not self.keepTemp:
+			self.delCover()
 		self.close()
 
 	def delCover(self):
@@ -1275,11 +1280,13 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 				"left": (self.keyLeft, _("Page up")),
 				"right": (self.keyRight, _("Page down")),
 				"red": (self.cancel, _("Exit")),
+				"yellow": (self.keyYellow, _("List shows as search results")),
 			}, -1)
 
 		self['searchinfo'] = Label(_("TMDB: ") + _("Loading..."))
 		self['fulldescription'] = ScrollLabel("")
 		self['key_red'] = Label(_("Exit"))
+		self['key_yellow'] = Label(_("List"))
 		CoverHelper.__init__(self, True)
 
 		self.onLayoutFinish.append(self.onFinish)
@@ -1296,6 +1303,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 		self['fulldescription'].pageDown()
 
 	def tmdbSearch(self):
+		self.list = {}
 		self.lang = config.plugins.tmdb.lang.value
 		print("[TMDB] ID: ", self.pid)
 		self['searchinfo'].setText(_("TMDB: ") + _("Loading..."))
@@ -1366,6 +1374,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 			release_date = title = character = first_air_date = name = ""
 			if "cast" in json_data_person:
 				for cast in json_data_person['cast']:
+					cast['media_type'] = "movie"
 					if "release_date" in cast and cast['release_date']:
 						release_date = cast['release_date'].encode("utf-8")
 					else:
@@ -1373,13 +1382,14 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 					if "title" in cast:
 						title = cast['title'].encode("utf-8")
 					if "character" in cast:
-						character = cast['character'].encode("utf-8")
-					datacm = release_date + " " + title + " (" + character + ")" if character != '' else release_date + " " + title
-					data_movies.append(datacm)
+						character = " (%s)" % cast['character'].encode("utf-8")
+					datacm = release_date + " " + title + character
+					data_movies.append((datacm, cast))
 				# print("[tmdbScreenPerson][tmdbsearch]data_movies]", data_movies)
 			# Participated in TV
 			if "cast" in json_data_person_tv:
 				for cast in json_data_person_tv['cast']:
+					cast['media_type'] = "tv"
 					if "first_credit_air_date" in cast and cast['first_credit_air_date']:
 						first_air_date = cast['first_credit_air_date'].encode("utf-8")
 					elif "first_air_date" in cast and cast['first_air_date']:
@@ -1389,12 +1399,13 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 					if "name" in cast:
 						name = cast['name'].encode("utf-8")
 					if "character" in cast:
-						character = cast['character'].encode("utf-8")
-					datactv = first_air_date + " " + name + " (" + character + ") - TV" if character else first_air_date + " " + name + " - TV"
-					data_movies.append(datactv)
+						character = " (%s)" % cast['character'].encode("utf-8")
+					datactv = first_air_date + " " + name + character
+					data_movies.append((datactv, cast))
 				# print("[tmdbScreenPerson][tmdbsearch]data_movies+TV]", data_movies)
 
 			data_movies.sort(reverse=True)
+			data_movies, results = map(list, zip(*data_movies))
 			cast_movies = "\n".join(data_movies)
 			if cast_movies:
 				if data:
@@ -1402,6 +1413,10 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 				data += highlightText(_("Known acting credits")) + "\n" + cast_movies
 			self['fulldescription'].setText(data)
 			self['searchinfo'].setText(self.mname)
+			self.list = {
+				'results': results,
+				'total_pages': 1
+			}
 		else:
 			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
 
@@ -1410,6 +1425,10 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 
 	def ok(self):
 		self.cancel()
+
+	def keyYellow(self):
+		if self.list:
+			self.session.open(tmdbScreen, text=self.mname, results=self.list, keepTemp=True)
 
 	def cancel(self):
 		self.close(True)
