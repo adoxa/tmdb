@@ -34,6 +34,7 @@ if getDesktop(0).size().width() >= 1920:
 				<ePixmap position="1025,90" size="150,150" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/star.png" transparent="1" scale="1" alphatest="blend"/>
 				<widget name="rating" position="1025,150" size="150,37" zPosition="2" font="Regular;33" halign="center" foregroundColor="black" backgroundColor="#00ffba00" transparent="1"/>
 				<widget name="votes_brackets" position="1025,240" size="150,30" font="Regular;27" halign="center" transparent="1"/>
+				<widget name="fsk" position="1250,90" size="150,150" font="Regular;33" halign="center" valign="center" transparent="1"/>
 				<widget name="fsklogo" position="1250,90" size="150,150" alphatest="blend"/>
 				<widget name="cover" position="1500,90" size="320,480" alphatest="blend"/>
 				<widget name="year_txt" position="1000,430" size="130,33" font="Regular;27" transparent="1"/>
@@ -144,6 +145,7 @@ else:
 				<ePixmap position="665,60" size="100,100" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/star.png" transparent="1" scale="1" alphatest="blend"/>
 				<widget name="rating" position="640,100" size="150,25" zPosition="2" font="Regular;22" halign="center" foregroundColor="black" backgroundColor="#00ffba00" transparent="1"/>
 				<widget name="votes_brackets" position="640,160" size="150,25" font="Regular;22" halign="center" transparent="1"/>
+				<widget name="fsk" position="805,60" size="100,100" font="Regular;22" halign="center" valign="center" transparent="1"/>
 				<widget name="fsklogo" position="805,60" size="100,100" alphatest="blend"/>
 				<widget name="cover" position="950,60" size="200,300" alphatest="blend"/>
 				<widget name="year_txt" position="650,310" size="130,25" font="Regular;22" transparent="1"/>

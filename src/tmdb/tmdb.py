@@ -603,6 +603,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		self['votes'] = Label("-")
 		self['votes_brackets'] = Label("")
 		self['votes_txt'] = Label(_("Votes:"))
+		self['fsk'] = Label()
 		self['runtime'] = Label("-")
 		self['runtime_txt'] = Label(_("Runtime:"))
 		self['year'] = Label("-")
@@ -878,6 +879,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		fsk = None
 		aus = None
 		ages = []
+		fsk_text = None
 		if self.movie:
 			key1 = 'countries'
 			key2 = 'certification'
@@ -907,9 +909,20 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			ages.sort()
 			fsk = "age_" + str(ages[len(ages) // 2])
 		else:
-			fsk = "fsk_100"
-
-		self.showFSK(fsk)
+			if 'origin_country' in json_data and json_data['origin_country']:
+				origin = json_data['origin_country'][0]
+				for country in json_data_fsk[key1]:
+					c = str(country['iso_3166_1'])
+					if not fsk_text or c == origin or c == "US":
+						fsk_text = "%s\n(%s)" % (country[key2].encode("utf-8"), c)
+						if c == origin:
+							break
+				if fsk_text:
+					self['fsk'].setText(fsk_text)
+				else:
+					fsk = "fsk_100"
+		if fsk:
+			self.showFSK(fsk)
 
 	def playTrailer(self, url):
 		if url:
