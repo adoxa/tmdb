@@ -97,29 +97,40 @@ def debug(s, flag="a"):  # pass
 
 
 def cleanText(text):
-	cutlist = ['x264', '720p', '1080p', '1080i', 'PAL', 'GERMAN', 'ENGLiSH', 'WS', 'DVDRiP', 'UNRATED', 'RETAIL', 'Web-DL', 'DL', 'LD', 'MiC', 'MD', 'DVDR', 'BDRiP', 'BLURAY', 'DTS', 'UNCUT', 'ANiME',
-				'AC3MD', 'AC3', 'AC3D', 'TS', 'DVDSCR', 'COMPLETE', 'INTERNAL', 'DTSD', 'XViD', 'DIVX', 'DUBBED', 'LINE.DUBBED', 'DD51', 'DVDR9', 'DVDR5', 'h264', 'AVC',
-				'WEBHDTVRiP', 'WEBHDRiP', 'WEBRiP', 'WEBHDTV', 'WebHD', 'HDTVRiP', 'HDRiP', 'HDTV', 'ITUNESHD', 'REPACK', 'SYNC']
-	text = text.replace('.wmv', '').replace('.flv', '').replace('.ts', '').replace('.m2ts', '').replace('.mkv', '').replace('.avi', '').replace('.mpeg', '').replace('.mpg', '').replace('.iso', '').replace('.mp4', '')
+	cutlist = ['x264', '720p', '1080p', '1080i', 'PAL', 'GERMAN', 'ENGLiSH', 'WS',
+				'DVDRiP', 'UNRATED', 'RETAIL', 'Web-DL', 'DL', 'LD', 'MiC', 'MD', 'DVDR',
+				'BDRiP', 'BLURAY', 'DTS', 'UNCUT', 'ANiME', 'AC3MD', 'AC3', 'AC3D', 'TS',
+				'DVDSCR', 'COMPLETE', 'INTERNAL', 'DTSD', 'XViD', 'DIVX', 'DUBBED',
+				'LINE.DUBBED', 'DD51', 'DVDR9', 'DVDR5', 'h264', 'AVC', 'WEBHDTVRiP',
+				'WEBHDRiP', 'WEBRiP', 'WEBHDTV', 'WebHD', 'HDTVRiP', 'HDRiP', 'HDTV',
+				'ITUNESHD', 'REPACK', 'SYNC']
+	text = cleanEnd(text)
 
 	for word in cutlist:
-		text = sub(r'(\_|\-|\.|\+)' + word + r'(\_|\-|\.|\+)', '+', text, flags=I)
-	text = text.replace('.', ' ').replace('-', ' ').replace('_', ' ').replace('+', '').replace(" Director's Cut", "").replace(" director's cut", "").replace("[Uncut]", "").replace("Uncut", "").replace("Elokuva: ", "").replace("Uusi Kino: ", "").replace("Kino Klassikko: ", "").replace("Kino Suomi: ", "").replace("Kino: ", "")
+		text = sub(r'[-_.+]' + word + r'[-_.+]', '+', text, flags=I)
+	text = text.replace('.', ' ').replace('-', ' ').replace('_', ' ').replace('+', '')\
+			.replace(" Director's Cut", "").replace(" director's cut", "")\
+			.replace("[Uncut]", "").replace("Uncut", "").replace("Elokuva: ", "")\
+			.replace("Uusi Kino: ", "").replace("Kino Klassikko: ", "")\
+			.replace("Kino Suomi: ", "").replace("Kino: ", "")
 
 	text_split = text.split()
-	if text_split and text_split[0].lower() in ("new:", "live:"):
+	if text_split and text_split[0].lower() in ("new:", "live:", "movie:"):
 		text_split.pop(0)  # remove annoying prefixes
 	text = " ".join(text_split)
 
-	if search(r'[Ss][\d]+[Ee][\d]+', text):
-		text = sub(r'[Ss][\d]+[Ee][\d]+.*[\w]+', '', text, flags=S | I)
-	text = sub(r'\(.*\)', '', text).rstrip()  # remove episode number from series, like "series name (234)"
+	if search(r'S\d+E\d+', text, flags=I):
+		text = sub(r'S\d+E\d+.*\w+', '', text, flags=S | I)
+	text = sub(r'\(\d+\)$', '', text).rstrip()  # remove episode number from series, like "series name (234)"
 
 	return text
 
 
 def cleanEnd(text):
-	text = text.replace('.wmv', '').replace('.flv', '').replace('.ts', '').replace('.m2ts', '').replace('.mkv', '').replace('.avi', '').replace('.mpeg', '').replace('.mpg', '').replace('.iso', '').replace('.mp4', '')
+	text = text.replace('.wmv', '').replace('.flv', '').replace('.ts', '')\
+			.replace('.m2ts', '').replace('.mkv', '').replace('.avi', '')\
+			.replace('.mpeg', '').replace('.mpg', '').replace('.iso', '')\
+			.replace('.mp4', '')
 	return text
 
 
