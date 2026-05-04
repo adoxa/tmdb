@@ -139,16 +139,16 @@ def highlightText(s):
 
 
 def threadDownloadPage(link, file, success, fail=None):
-	link = link.encode('ascii', 'xmlcharrefreplace').decode().replace(' ', '%20').replace('\n', '')
+	url = link.encode('ascii', 'xmlcharrefreplace').decode().replace(' ', '%20').replace('\n', '')
 	try:
-		response = get(link, timeout=(3.05, 6))
+		response = get(url, timeout=(3.05, 6))
 		response.raise_for_status()
 		with open(file, "wb") as f:
 			f.write(response.content)
-		success(file)
+		success(file, link)
 	except exceptions.RequestException as error:
 		if fail is not None:
-			fail(error)
+			fail(error, link)
 
 
 class CoverHelper():
@@ -210,6 +210,14 @@ class CoverHelper():
 		if ptr is not None:
 			self["fsklogo"].instance.setPixmap(ptr.__deref__())
 			self["fsklogo"].show()
+
+	def backdropName(self):
+		return "%s%s-%s-backdrop.jpg" % (tempDir, self.media, self.id)
+
+	def showBackdrop(self):
+		backdropSaved = self.backdropName()
+		if exists(backdropSaved):
+			self.decodeBackdrop(backdropSaved)
 
 
 class createList(MenuList):
@@ -442,18 +450,19 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		if url_cover.endswith("None"):
 			self.showCover(noCover)
 		else:
-			fileName = tempDir + fid + ".jpg"
+			fileName = "%s%s-%s.jpg" % (tempDir, current[2], fid)
 			if not exists(fileName):
-				self.delayDownload(url_cover, fileName, boundFunction(self.getData, fileName), self.dataError)
+				self.delayDownload(url_cover, fileName, self.getData, self.dataError)
 			else:
 				self.showCover(fileName)
 
-	def getData(self, coverSaved, *args, **kwargs):
-		self.showCover(coverSaved)
+	def getData(self, coverSaved, url_cover):
+		if 'list' in self and url_cover == self['list'].getCurrent()[1]:
+			self.showCover(coverSaved)
 
-	def dataError(self, error):
+	def dataError(self, error, url_cover):
 		print("[TMDB] Error: %s" % error)
-		self.showCover(noCover)
+		self.getData(noCover, url_cover)
 
 	def showCover(self, coverName):
 		if not exists(coverName):
@@ -472,11 +481,11 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		check = self['list'].getCurrent()
 		if check is not None:
 			# title, url_cover, media, id, url_backdrop
-			title = self['list'].getCurrent()[0]
-			media = self['list'].getCurrent()[2]
-			fid = self['list'].getCurrent()[3]
-			self.covername = tempDir + fid + ".jpg"
-			self.url_backdrop = self['list'].getCurrent()[4]
+			title = check[0]
+			media = check[2]
+			fid = check[3]
+			self.covername = "%s%s-%s.jpg" % (tempDir, media, fid)
+			self.url_backdrop = check[4]
 			self.session.open(tmdbScreenMovie, title, media, self.covername, fid, self.saveFilename, self.url_backdrop)
 
 	def keyLeft(self):
@@ -892,10 +901,6 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 
 		self.showFSK(fsk)
 
-	def dataError(self, error):
-		print("[TMDB] Error: %s" % error)
-		self.showCover(noCover)
-
 	def playTrailer(self, url):
 		if url:
 			if YoutubeDLP:
@@ -942,22 +947,20 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			self.decodeCover(coverName)
 
 	def getBackdrop(self, url_backdrop):
-		backdropSaved = tempDir + "backdrop.jpg"
-		if exists(backdropSaved):
-			remove(backdropSaved)
-		if url_backdrop.endswith("None"):
-			print("[TMDB] No backdrop found")
-		else:
-			callInThread(threadDownloadPage, url_backdrop, backdropSaved, boundFunction(self.gotBackdrop, backdropSaved), self.dataError)
-
-	def gotBackdrop(self, backdrop, *args, **kwargs):
-		# print("Backdrop download returned", backdrop)
-		backdropSaved = tempDir + "backdrop.jpg"
-		if not exists(backdropSaved):
-			pass
-
+		backdropSaved = self.backdropName()
 		if exists(backdropSaved):
 			self.decodeBackdrop(backdropSaved)
+		elif url_backdrop.endswith("None"):
+			print("[TMDB] No backdrop found")
+		else:
+			callInThread(threadDownloadPage, url_backdrop, backdropSaved, self.gotBackdrop, self.dataError)
+
+	def gotBackdrop(self, backdrop, url_backdrop):
+		# print("Backdrop download returned", backdrop)
+		self.showBackdrop()
+
+	def dataError(self, error, url_backdrop):
+		print("[TMDB] Error: %s" % error)
 
 	def showFSK(self, fsk):
 		self.fsklogo = "/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/" + fsk + ".png"
@@ -1000,7 +1003,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		saveFile = cleanEnd(self.saveFilename)
 		if exists(self.saveFilename):
 			try:
-				backdropName = tempDir + "backdrop.jpg"
+				backdropName = self.backdropName()
 				if config.plugins.tmdb.backdropQuality.value != "original":
 					width, height = config.plugins.tmdb.backdropQuality.value.split("x", 1)
 					img = Image.open(backdropName)
@@ -1147,7 +1150,10 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 								coverPath = str(casts['profile_path'])
 								url_cover = self.imageURL(coverPath)
 								season_cast.append((("    " + name, url_cover, fid, None),))
-						self.list.append([False, ((title + date, "None", None, len(self.list)),)])
+						coverPath = str(season['poster_path'])
+						url_cover = self.imageURL(coverPath)
+						fid = str(season['id'])
+						self.list.append([False, ((title + date, url_cover, fid, len(self.list)),)])
 						self.seasons_cast.append(season_cast)
 			if self.list:
 				self.setList()
@@ -1171,23 +1177,28 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 
 	def getInfo(self):
 		# self['data'].setText("")
-		url_cover = self['list'].getCurrent()[1]
+		check = self['list'].getCurrent()
+		url_cover = check[1]
 		if url_cover.endswith("None"):
 			self.showCover(noCoverP)
 		else:
-			fid = self['list'].getCurrent()[2]
-			fileName = tempDir + fid + ".jpg"
+			fid = check[2]
+			if check[3] is None:
+				fileName = "%sperson-%s.jpg" % (tempDir, fid)
+			else:
+				fileName = "%s%s-%s-%s.jpg" % (tempDir, self.media, self.id, fid)
 			if not exists(fileName):
-				self.delayDownload(url_cover, fileName, boundFunction(self.getData, fileName), self.dataError)
+				self.delayDownload(url_cover, fileName, self.getData, self.dataError)
 			else:
 				self.showCover(fileName)
 
-	def getData(self, coverSaved, *args, **kwargs):
-		self.showCover(coverSaved)
+	def getData(self, coverSaved, url_cover):
+		if 'list' in self and url_cover == self['list'].getCurrent()[1]:
+			self.showCover(coverSaved)
 
-	def dataError(self, error):
+	def dataError(self, error, url_cover):
 		print("[TMDB] Error: %s" % error)
-		self.showCover(noCoverP)
+		self.getData(noCoverP, url_cover)
 
 	def showCover(self, coverName):
 		if not exists(coverName):
@@ -1197,17 +1208,12 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 			self.decodeCover(coverName)
 		self.covername = coverName
 
-	def showBackdrop(self):
-		backdropSaved = tempDir + "backdrop.jpg"
-		if exists(backdropSaved):
-			self.decodeBackdrop(backdropSaved)
-
 	def ok(self):
 		check = self['list'].getCurrent()
 		if check is not None:
-			if check[2] is not None:
+			if check[3] is None:
 				fid = check[2]
-				self.session.open(tmdbScreenPerson, self.covername, fid)
+				self.session.open(tmdbScreenPerson, self.covername, fid, self.id, self.media)
 			else:
 				self.list[check[3]][0] ^= True
 				self.setList()
@@ -1246,10 +1252,12 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 	skin = tmdbScreenPersonSkin
 
-	def __init__(self, session, coverName, fid):
+	def __init__(self, session, coverName, fid, tid, media):
 		Screen.__init__(self, session)
 		self.coverName = coverName
-		self.id = fid
+		self.pid = fid
+		self.id = tid
+		self.media = media
 
 		HelpableScreen.__init__(self)
 		self["actions"] = HelpableActionMap(self, "TMDbActions",
@@ -1282,12 +1290,12 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 
 	def tmdbSearch(self):
 		self.lang = config.plugins.tmdb.lang.value
-		print("[TMDB] ID: ", self.id)
+		print("[TMDB] ID: ", self.pid)
 		self['searchinfo'].setText(_("TMDB: ") + _("Loading..."))
 		try:		# may be invalid id
-			json_data_person = tmdb.People(self.id).info(language=self.lang)
+			json_data_person = tmdb.People(self.pid).info(language=self.lang)
 		except Exception as e:
-			print("[TMDB] 4 tmdb.People(self.id).inf", e)
+			print("[TMDB] 4 tmdb.People(self.pid).info", e)
 			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
 			return
 		if json_data_person:
@@ -1319,7 +1327,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 			if "biography" in json_data_person:
 				biography = json_data_person['biography'].encode("utf-8")
 			if biography == "":
-				json_data_person = tmdb.People(self.id).info(language='en')
+				json_data_person = tmdb.People(self.pid).info(language='en')
 			if "biography" in json_data_person:
 				biography = json_data_person['biography'].encode("utf-8")
 			info = []
@@ -1350,8 +1358,8 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 				data += "\n\n"
 			data += biography
 			# Participated data
-			json_data_person = tmdb.People(self.id).movie_credits(language=self.lang)
-			json_data_person_tv = tmdb.People(self.id).tv_credits(language=self.lang)
+			json_data_person = tmdb.People(self.pid).movie_credits(language=self.lang)
+			json_data_person_tv = tmdb.People(self.pid).tv_credits(language=self.lang)
 			data_movies = []
 			# Participated in movies
 			# print("[tmdbScreenPerson][tmdbsearch]json_data_person, json_data_person_tv]", json_data_person, "   ", json_data_person_tv)
@@ -1399,11 +1407,6 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 
 	def showCover(self, coverName):
 		self.decodeCover(coverName)
-
-	def showBackdrop(self):
-		backdropSaved = tempDir + "backdrop.jpg"
-		if exists(backdropSaved):
-			self.decodeBackdrop(backdropSaved)
 
 	def ok(self):
 		self.cancel()
@@ -1534,29 +1537,25 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 			self.showCover(noCover)
 		else:
 			fid = check[3]
-			fileName = tempDir + fid + ".jpg"
+			fileName = "%s%s-%s-%s.jpg" % (tempDir, self.media, self.id, fid)
 			if not exists(fileName):
-				self.delayDownload(url_cover, fileName, boundFunction(self.getData, fileName), self.dataError)
+				self.delayDownload(url_cover, fileName, self.getData, self.dataError)
 			else:
 				self.showCover(fileName)
 
-	def getData(self, coverSaved, *args, **kwargs):
-		self.showCover(coverSaved)
+	def getData(self, coverSaved, url_cover):
+		if 'list' in self and url_cover == self['list'].getCurrent()[1]:
+			self.showCover(coverSaved)
 
-	def dataError(self, error):
+	def dataError(self, error, url_cover):
 		print("[TMDB] Error: %s" % error)
-		self.showCover(noCover)
+		self.getData(noCover, url_cover)
 
 	def showCover(self, coverName):
 		if not exists(coverName):
 			coverName = noCover
 		if exists(coverName):
 			self.decodeCover(coverName)
-
-	def showBackdrop(self):
-		backdropSaved = tempDir + "backdrop.jpg"
-		if exists(backdropSaved):
-			self.decodeBackdrop(backdropSaved)
 
 	def ok(self):
 		check = self['list'].getCurrent()
