@@ -241,7 +241,7 @@ class createList(MenuList):
 		# width = self.l.getItemSize().width()
 		res = [None]
 		x, y, w, h = parameters.get("TMDbListName", (5, 1, 1920, self.itemHeight))
-		res.append((eListboxPythonMultiContent.TYPE_TEXT, x, y, w, h, 0, RT_HALIGN_LEFT | RT_VALIGN_CENTER, entry[0]))
+		res.append((eListboxPythonMultiContent.TYPE_TEXT, x, y, w, h, 0, RT_HALIGN_LEFT | RT_VALIGN_CENTER, entry and entry[0]))
 		return res
 
 	def getCurrent(self):
@@ -414,7 +414,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 				if 'original_language' in IDs:
 					lang = str(IDs['original_language'])
 				if 'vote_average' in IDs:
-					rating = "%s (%s)" % (IDs['vote_average'], IDs['vote_count'])
+					rating = "%.1f (%s)" % (IDs['vote_average'], IDs['vote_count'])
 				if 'overview' in IDs:
 					overview = IDs['overview'].encode("utf-8")
 
@@ -1128,6 +1128,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 					if progress:
 						count = 1
 						loading = _("TMDB: ") + _("Loading...")
+					self.list.append([None, (None,)])
 					for season in json_data_seasons['seasons']:
 						if progress:
 							self['searchinfo'].setText("%s (%d/%d)" % (loading, count, total))
