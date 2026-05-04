@@ -270,7 +270,6 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		self.covername = noCover
 		self.actcinema = DEFAULT
 		self.searchtitle = (_("TMDB: ") + _("Results for %s"))
-		# self.title = " "
 		self.page = 1
 		self.id = 1
 		if not isdir(tempDir):
@@ -285,14 +284,14 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 				"cancel": (self.cancel, _("Exit")),
 				"up": (self.keyUp, _("Selection up")),
 				"down": (self.keyDown, _("Selection down")),
-				"nextBouquet": (self.chDown, _("Details down")),
-				"prevBouquet": (self.chUp, _("Details up")),
+				"prevBouquet": (self.chDown, _("Overview down or next list page")),
+				"nextBouquet": (self.chUp, _("Overview up or previous list page")),
 				"left": (self.keyLeft, _("Page up")),
 				"right": (self.keyRight, _("Page down")),
 				"red": (self.cancel, _("Exit")),
 				"green": (self.ok, _("Show details")),
 				"yellow": (self.searchString, _("Edit search")),
-				"blue": (self.menu, _("More")),
+				"blue": (self.menu, _("Choose a movie list")),
 				"menu": (self.setup, _("Setup")),
 				"eventview": (self.searchString, _("Edit search"))
 			}, -1)
@@ -304,7 +303,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		self['key_blue'] = Label(_("More"))
 		self["key_menu"] = StaticText(_("MENU"))  # auto menu button
 		self['list'] = createList()
-		self['overview'] = Label("")
+		self['overview'] = ScrollLabel("")
 		self['title'] = Label("-")
 		self['title_txt'] = Label(_("Title:"))
 		self['lang'] = Label("-")
@@ -339,7 +338,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 
 	def menuCallback(self, ret):
 		self.id = 1
-		self.title = " "
+		self.title = ""
 		self.page = 1
 		self.totalpages = 1
 		if ret is not None:
@@ -518,6 +517,8 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 			if self.page > self.totalpages:
 				self.page = 1
 			callInThread(self.tmdbSearch)
+		else:
+			self['overview'].pageDown()
 
 	def chUp(self):
 		if self.actcinema != DEFAULT:
@@ -525,6 +526,8 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 			if self.page <= 0:
 				self.page = 1
 			callInThread(self.tmdbSearch)
+		else:
+			self['overview'].pageUp()
 
 	def keyYellow(self):
 		return
@@ -577,11 +580,11 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 				"left": (self.keyLeft, _("Page up")),
 				"right": (self.keyRight, _("Page down")),
 				"red": (self.cancel, _("Exit")),
-				"green": (self.keyGreen, _("Crew")),
+				"green": (self.keyGreen, _("Cast")),
 				"yellow": (self.keyYellow, _("Seasons")),
-				"blue": (self.menu, _("More")),
+				"blue": (self.menu, _("File operations")),
 				"menu": (self.setup, _("Setup")),
-				"eventview": (self.menu, _("More")),
+				"eventview": (self.menu, _("File operations")),
 				"showMovies": (self.showTrailer, _("Show Trailer"))
 			}, -1)
 
@@ -616,9 +619,9 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 
 	def onFinish(self):
 		if self.movie:
-			self['key_yellow'].setText(" ")
+			self['key_yellow'].setText("")
 		if self.saveFilename == "":
-			self['key_blue'].setText(" ")
+			self['key_blue'].setText("")
 		# TMDB read
 		print("[TMDB] Selected: %s" % self.mname)
 		self.showCover(self.coverName)
@@ -1060,17 +1063,17 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 				"down": (self.keyDown, _("Selection down")),
 				"up": (self.keyUp, _("Selection up")),
 				"right": (self.keyRight, _("Page down")),
-				"left": (self.keyLeft, _("Page down")),
+				"left": (self.keyLeft, _("Page up")),
 				"red": (self.cancel, _("Exit")),
 				"green": (self.ok, _("Show details")),
-				"blue": (self.keyBlue),
+				"blue": (self.keyBlue, _("Setup")),
 				"menu": (self.keyBlue, _("Setup"))
 			}, -1)
 
 		self['searchinfo'] = Label(_("TMDB: ") + _("Loading..."))
 		self['key_red'] = Label(_("Exit"))
 		self['key_green'] = Label(_("Details"))
-		self['key_blue'] = Label()
+		self['key_blue'] = Label(_("Setup"))
 		self["key_menu"] = StaticText(_("MENU"))  # auto menu button
 		self['list'] = createList()
 		CoverHelper.__init__(self, True)
@@ -1158,7 +1161,6 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 						self.seasons_cast.append(season_cast)
 			if self.list:
 				self.setList()
-				self.getInfo()
 				self['searchinfo'].setText(self.mname)
 			else:
 				self['searchinfo'].setText(_("TMDB: ") + _("No results found"))
@@ -1175,9 +1177,9 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 					res += self.seasons_cast[season]
 				season += 1
 		self['list'].setList(res)
+		self.getInfo()
 
 	def getInfo(self):
-		# self['data'].setText("")
 		check = self['list'].getCurrent()
 		url_cover = check[1]
 		if url_cover.endswith("None"):
@@ -1192,6 +1194,11 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 				self.delayDownload(url_cover, fileName, self.getData, self.dataError)
 			else:
 				self.showCover(fileName)
+		if check[3] is None:
+			state = _("Details")
+		else:
+			state = self.list[check[3]][0] and _("Collapse") or _("Expand")
+		self['key_green'].setText(state)
 
 	def getData(self, coverSaved, url_cover):
 		if 'list' in self and url_cover == self['list'].getCurrent()[1]:
@@ -1429,25 +1436,25 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 		HelpableScreen.__init__(self)
 		self["actions"] = HelpableActionMap(self, "TMDbActions",
 			{
-				"ok": (self.ok, _("Show details")),
+				"ok": (self.ok, _("Expand/collapse season")),
 				"cancel": (self.cancel, _("Exit")),
 				"up": (self.keyUp, _("Selection up")),
 				"down": (self.keyDown, _("Selection down")),
-				"nextBouquet": (self.chDown, _("Details down")),
-				"prevBouquet": (self.chUp, _("Details up")),
+				"prevBouquet": (self.chDown, _("Details down")),
+				"nextBouquet": (self.chUp, _("Details up")),
 				"right": (self.keyRight, _("Page down")),
-				"left": (self.keyLeft, _("Page down")),
+				"left": (self.keyLeft, _("Page up")),
 				"red": (self.cancel, _("Exit")),
-				"green": (self.ok, _(" ")),
-				"blue": (self.keyBlue),
+				"green": (self.ok, _("Expand/collapse season")),
+				"blue": (self.keyBlue, _("Setup")),
 				"menu": (self.keyBlue, _("Setup"))
 			}, -1)
 
 		self['searchinfo'] = Label(_("TMDB: ") + _("Loading..."))
 		self['data'] = ScrollLabel("")
 		self['key_red'] = Label(_("Exit"))
-		self['key_green'] = Label()
-		self['key_blue'] = Label()
+		self['key_green'] = Label(_("Expand"))
+		self['key_blue'] = Label(_("Setup"))
 		self['list'] = createList()
 
 		CoverHelper.__init__(self, True)
@@ -1510,7 +1517,6 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 						eps.append(((title, url_cover, overview, fid, None),))
 				self.season_eps.append(eps)
 			self.setList()
-			self.getInfo()
 			self['searchinfo'].setText(self.mname)
 		else:
 			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
@@ -1525,6 +1531,7 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 					res += self.season_eps[season]
 				season += 1
 		self['list'].setList(res)
+		self.getInfo()
 
 	def getInfo(self):
 		check = self['list'].getCurrent()
@@ -1534,6 +1541,11 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 			self.showCover(noCover)
 			return
 		self['data'].setText(check[2])
+		if check[4] is None:
+			state = ""
+		else:
+			state = self.list[check[4]][0] and _("Collapse") or _("Expand")
+		self['key_green'].setText(state)
 		if url_cover.endswith("None"):
 			self.showCover(noCover)
 		else:
@@ -1589,10 +1601,10 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 			self.getInfo()
 
 	def chDown(self):
-		self['data'].pageUp()
+		self['data'].pageDown()
 
 	def chUp(self):
-		self['data'].pageDown()
+		self['data'].pageUp()
 
 	def keyBlue(self):
 		self.session.open(tmdbConfigScreen)
