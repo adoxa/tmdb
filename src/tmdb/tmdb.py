@@ -75,7 +75,8 @@ pdate = "20230711"
 tmdb.REQUESTS_SESSION = Session()
 tmdb.REQUESTS_TIMEOUT = (5, 30)
 
-noCover = "/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/no_cover.jpg"
+noCover = "/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/no_cover.png"
+noCoverP = "/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/no_cover_p.png"
 tempDir = "/tmp/tmdb/"
 
 DEFAULT = 0
@@ -85,6 +86,9 @@ POPULAR_MOVIES = 3
 SIMILAR_MOVIES = 4
 RECOMENDED_MOVIES = 5
 BEST_RATED_MOVIES = 6
+
+colorNormal = "\\c00ffffff"
+colorHighlight = "\\c00fff000"
 
 
 def debug(s, flag="a"):  # pass
@@ -117,6 +121,10 @@ def cleanText(text):
 def cleanEnd(text):
 	text = text.replace('.wmv', '').replace('.flv', '').replace('.ts', '').replace('.m2ts', '').replace('.mkv', '').replace('.avi', '').replace('.mpeg', '').replace('.mpg', '').replace('.iso', '').replace('.mp4', '')
 	return text
+
+
+def highlightText(s):
+	return colorHighlight + str(s) + colorNormal
 
 
 def threadDownloadPage(link, file, success, fail=None):
@@ -166,7 +174,7 @@ class CoverHelper():
 
 	def decodeBackdrop(self, coverName):
 		size = self['backdrop'].instance.size()
-		self.picloadBackdrop.setPara((size.width(), size.height(), 1, 1, False, 1, ""))
+		self.picloadBackdrop.setPara((size.width(), size.height(), 0, 0, False, 1, ""))
 		self.picloadBackdrop.startDecode(coverName)
 
 	def decodeFsk(self, coverName):
@@ -196,15 +204,24 @@ class CoverHelper():
 class createList(MenuList):
 	def __init__(self):
 		MenuList.__init__(self, [], content=eListboxPythonMultiContent)
-		font, size = parameters.get("TMDbListFont", ('Regular', tmdbListParams[0]))
+		font = parameters.get("TMDbListFont", ('Regular', tmdbListParams[0]))
+		if len(font) == 2:
+			font += (tmdbListParams[1],)
+		font, size, self.itemHeight = font
 		self.l.setFont(0, gFont(font, size))
-		self.l.setItemHeight(tmdbListParams[1])
 		self.l.setBuildFunc(self.buildList)
+		self.setItemHeight = True
+
+	def setList(self, lst):
+		if self.setItemHeight:
+			self.setItemHeight = False
+			self.l.setItemHeight(self.itemHeight)
+		MenuList.setList(self, lst)
 
 	def buildList(self, entry):
 		# width = self.l.getItemSize().width()
 		res = [None]
-		x, y, w, h = parameters.get("TMDbListName", (5, 1, 1920, tmdbListParams[2]))
+		x, y, w, h = parameters.get("TMDbListName", (5, 1, 1920, self.itemHeight))
 		res.append((eListboxPythonMultiContent.TYPE_TEXT, x, y, w, h, 0, RT_HALIGN_LEFT | RT_VALIGN_CENTER, entry[0]))
 		return res
 
@@ -551,7 +568,6 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		self['searchinfo'] = Label(_("TMDB: ") + _("Loading..."))
 		self['genre'] = Label("-")
 		self['genre_txt'] = Label(_("Genre:"))
-		self['description'] = ScrollLabel("")
 		self['fulldescription'] = ScrollLabel("")
 		self['rating'] = Label("0.0")
 		self['votes'] = Label("-")
@@ -559,8 +575,6 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		self['votes_txt'] = Label(_("Votes:"))
 		self['runtime'] = Label("-")
 		self['runtime_txt'] = Label(_("Runtime:"))
-		self['fsk'] = Label("FSK: ?")
-		self['subtitle'] = Label("-")
 		self['year'] = Label("-")
 		self['year_txt'] = Label(_("Year:"))
 		self['country'] = Label("-")
@@ -641,11 +655,9 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			pass
 
 	def keyLeft(self):
-		self['description'].pageUp()
 		self['fulldescription'].pageUp()
 
 	def keyRight(self):
-		self['description'].pageDown()
 		self['fulldescription'].pageDown()
 
 	def tmdbSearch(self):
@@ -729,8 +741,6 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		# Subtitle
 		if 'tagline' in json_data:
 			subtitle = json_data['tagline'].encode("utf-8")
-			if subtitle:
-				self['subtitle'].setText(subtitle)
 
 		# Cast
 		if 'cast' in json_data_cast:
@@ -740,6 +750,8 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 				castx = cast_name if cast_char == "" else cast_name + " (" + cast_char + ")"
 				cast_string += castx + "\n"
 			cast_string = cast_string[:-1]
+			if cast_string:
+				cast_string = highlightText(_("Cast")) + "\n" + cast_string
 
 		# Crew
 		if 'crew' in json_data_cast:
@@ -753,6 +765,8 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 				if crew_job == "Screenplay" or crew_job == "Writer":
 					author += crew_name + ", "
 			crew_string = crew_string[:-1]
+			if crew_string:
+				crew_string = highlightText(_("Crew")) + "\n" + crew_string
 			director = director[:-2]
 			author = author[:-2]
 			self['director'].setText(director)
@@ -811,6 +825,8 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 						syear = str(seasons['air_date'])[:7]
 						syear = "" if syear == "None" else " (%s)" % syear
 						season += "%s %s / %s%s\n" % (_("Season"), seasons['season_number'], seasons['episode_count'], syear)
+				if season:
+					season = highlightText(_("Seasons")) + "\n" + season
 
 		# Description
 		description = ""
@@ -819,7 +835,6 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 
 		description = [info for info in (description, cast_string, crew_string) if info]
 		description = "\n\n".join(description)
-		self['description'].setText(description)
 
 		movieinfo = [info for info in (genre_string, country_string, year, runtime) if info]
 		movieinfo = ", ".join(movieinfo)
@@ -846,9 +861,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 				if c == "DE":
 					fsk = val
 				elif c == "AU":
-					aus = val.lower().replace("+", "")
-					if aus == "ma":
-						aus = "ma15"
+					aus = val.lower().replace(" ", "").replace("+", "")
 					break
 				else:
 					try:
@@ -1023,7 +1036,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 			self.movie = True
 		else:
 			self.movie = False
-		self.covername = noCover
+		self.covername = noCoverP
 
 		HelpableScreen.__init__(self)
 		self["actions"] = HelpableActionMap(self, "TMDbActions",
@@ -1032,8 +1045,6 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 				"cancel": (self.cancel, _("Exit")),
 				"down": (self.keyDown, _("Selection down")),
 				"up": (self.keyUp, _("Selection up")),
-				"nextBouquet": (self.chDown, _("Details down")),
-				"prevBouquet": (self.chUp, _("Details up")),
 				"right": (self.keyRight, _("Page down")),
 				"left": (self.keyLeft, _("Page down")),
 				"red": (self.cancel, _("Exit")),
@@ -1043,7 +1054,6 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 			}, -1)
 
 		self['searchinfo'] = Label(_("TMDB: ") + _("Loading..."))
-		self['data'] = ScrollLabel("")
 		self['key_red'] = Label(_("Exit"))
 		self['key_green'] = Label(_("Details"))
 		self['key_blue'] = Label()
@@ -1152,7 +1162,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 		# self['data'].setText("")
 		url_cover = self['list'].getCurrent()[1]
 		if url_cover.endswith("None"):
-			self.showCover(noCover)
+			self.showCover(noCoverP)
 		else:
 			fid = self['list'].getCurrent()[2]
 			fileName = tempDir + fid + ".jpg"
@@ -1166,11 +1176,11 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 
 	def dataError(self, error):
 		print("[TMDB] Error: %s" % error)
-		self.showCover(noCover)
+		self.showCover(noCoverP)
 
 	def showCover(self, coverName):
 		if not exists(coverName):
-			coverName = noCover
+			coverName = noCoverP
 
 		if exists(coverName):
 			self.decodeCover(coverName)
@@ -1214,12 +1224,6 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 		if check is not None:
 			self['list'].up()
 			self.getInfo()
-
-	def chDown(self):
-		self['data'].pageUp()
-
-	def chUp(self):
-		self['data'].pageDown()
 
 	def keyBlue(self):
 		self.session.open(tmdbConfigScreen)
@@ -1376,7 +1380,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 			if cast_movies:
 				if data:
 					data += "\n\n"
-				data += _("Known for:") + "\n" + cast_movies
+				data += highlightText(_("Known acting credits")) + "\n" + cast_movies
 			self['fulldescription'].setText(data)
 			self['searchinfo'].setText(self.mname)
 		else:
