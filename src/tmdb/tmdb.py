@@ -355,22 +355,27 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		res = []
 		self.count = 0
 		json_data = {}
-		if self.actcinema not in (CURRENT_MOVIES, UPCOMING_MOVIES, POPULAR_MOVIES, SIMILAR_MOVIES, RECOMENDED_MOVIES, BEST_RATED_MOVIES):
-			search = tmdb.Search()
-			json_data = search.multi(query=self.text, language=self.lang)
-		elif self.actcinema == CURRENT_MOVIES:
-			json_data = tmdb.Movies().now_playing(page=self.page, language=self.lang)
-		elif self.actcinema == UPCOMING_MOVIES:
-			json_data = tmdb.Movies().upcoming(page=self.page, language=self.lang)
-		elif self.actcinema == POPULAR_MOVIES:
-			json_data = tmdb.Movies().popular(page=self.page, language=self.lang)
-		elif self.actcinema == SIMILAR_MOVIES:
-			json_data = tmdb.Movies(self.id).similar_movies(page=self.page, language=self.lang)
-		elif self.actcinema == RECOMENDED_MOVIES:
-			json_data = tmdb.Movies(self.id).recommendations(page=self.page, language=self.lang)
-		elif self.actcinema == BEST_RATED_MOVIES:
-			json_data = tmdb.Movies().top_rated(page=self.page, language=self.lang)
-			# print("[TMDB][tmdbSearch] json output\n", json_data)
+		try:
+			if self.actcinema not in (CURRENT_MOVIES, UPCOMING_MOVIES, POPULAR_MOVIES, SIMILAR_MOVIES, RECOMENDED_MOVIES, BEST_RATED_MOVIES):
+				search = tmdb.Search()
+				json_data = search.multi(query=self.text, language=self.lang)
+			elif self.actcinema == CURRENT_MOVIES:
+				json_data = tmdb.Movies().now_playing(page=self.page, language=self.lang)
+			elif self.actcinema == UPCOMING_MOVIES:
+				json_data = tmdb.Movies().upcoming(page=self.page, language=self.lang)
+			elif self.actcinema == POPULAR_MOVIES:
+				json_data = tmdb.Movies().popular(page=self.page, language=self.lang)
+			elif self.actcinema == SIMILAR_MOVIES:
+				json_data = tmdb.Movies(self.id).similar_movies(page=self.page, language=self.lang)
+			elif self.actcinema == RECOMENDED_MOVIES:
+				json_data = tmdb.Movies(self.id).recommendations(page=self.page, language=self.lang)
+			elif self.actcinema == BEST_RATED_MOVIES:
+				json_data = tmdb.Movies().top_rated(page=self.page, language=self.lang)
+				# print("[TMDB][tmdbSearch] json output\n", json_data)
+		except Exception as e:
+			print("[TMDB][tmdbScreen] tmdb search fail", e)
+			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
+			return
 		if json_data and json_data['results']:
 			self.totalpages = json_data['total_pages']
 			# print("[TMDB][tmdbSearch] results", json_data)
@@ -561,10 +566,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		Screen.__init__(self, session)
 		self.mname = mname
 		self.media = media
-		if self.media == "movie":
-			self.movie = True
-		else:
-			self.movie = False
+		self.movie = self.media == "movie"
 		self.coverName = coverName
 		self.url_backdrop = url_backdrop
 		self.id = fid
@@ -1049,10 +1051,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 		self.mname = mname
 		self.id = fid
 		self.media = media
-		if self.media == "movie":
-			self.movie = True
-		else:
-			self.movie = False
+		self.movie = self.media == "movie"
 		self.covername = noCoverP
 
 		HelpableScreen.__init__(self)
@@ -1320,12 +1319,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 				birthplace = json_data_person['place_of_birth'].encode("utf-8")
 			if "gender" in json_data_person:
 				gender = json_data_person['gender']
-				if gender == 1:
-					gender = _("female")
-				elif gender == 2:
-					gender = _("male")
-				else:
-					gender = ""
+				gender = ["", _("Female"), _("Male"), _("Non-binary")][gender]
 			# print("[TMDB]", json_data_person["also_known_as"])
 			if "also_known_as" in json_data_person and json_data_person["also_known_as"]:
 				altname = _("Known as: ") + json_data_person['also_known_as'][0].encode("utf-8")
@@ -1344,9 +1338,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 				born = strptime(birthday, "%Y-%m-%d")
 				stop = strptime(deathday, "%Y-%m-%d") if deathday else localtime()
 				age = stop.tm_year - born.tm_year
-				if stop.tm_mon < born.tm_mon:
-					age -= 1
-				elif stop.tm_mon == born.tm_mon and stop.tm_day < born.tm_day:
+				if stop.tm_mon < born.tm_mon or (stop.tm_mon == born.tm_mon and stop.tm_mday < born.tm_mday):
 					age -= 1
 				age = " (%d)" % age
 				info.append(_("Born: %s%s") % (birthday, "" if deathday else age))
