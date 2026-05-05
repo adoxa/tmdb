@@ -6,7 +6,7 @@ if getDesktop(0).size().width() >= 1920:
 			<screen position="30,90" size="1860,970" title="TMDB - The Movie Database">
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop_dark.png" position="0,0" size="e,e" zPosition="-4" alphatest="blend"/>
 				<widget name="searchinfo" position="20,30" size="1800,40" font="Regular;32" foregroundColor="#00fff000" transparent="1"/>
-				<widget name="list" position="20,90" size="1250,680" itemHeight="40" scrollbarMode="showOnDemand" transparent="1"/>
+				<widget name="list" position="20,90" size="1250,680" scrollbarMode="showOnDemand" transparent="1"/>
 				<widget name="cover" position="1500,90" size="320,480" alphatest="blend"/>
 				<widget name="title_txt" position="1330,600" size="170,33" font="Regular;27" transparent="1"/>
 				<widget name="title" position="1500,600" size="320,33" noWrap="1" font="Regular;27" transparent="1"/>
@@ -68,7 +68,7 @@ if getDesktop(0).size().width() >= 1920:
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop_dark.png" position="0,0" size="e,e" zPosition="-4" alphatest="blend"/>
 				<widget name="backdrop" position="0,0" size="e,e" zPosition="-5" alphatest="blend"/>
 				<widget name="searchinfo" position="20,30" size="1800,40" font="Regular;32" foregroundColor="#00fff000" transparent="1"/>
-				<widget name="list" position="20,90" size="1350,800" itemHeight="40" scrollbarMode="showOnDemand" transparent="1"/>
+				<widget name="list" position="20,90" size="1350,800" scrollbarMode="showOnDemand" transparent="1"/>
 				<widget name="cover" position="1500,90" size="320,480" alphatest="blend"/>
 				<widget name="key_red" position="325,922" size="280,31" font="Regular;25" transparent="1"/>
 				<widget name="key_green" position="665,922" size="280,31" font="Regular;25" transparent="1"/>
@@ -99,7 +99,7 @@ if getDesktop(0).size().width() >= 1920:
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop_dark.png" position="0,0" size="e,e" zPosition="-4" alphatest="blend"/>
 				<widget name="backdrop" position="0,0" size="e,e" zPosition="-5" alphatest="blend"/>
 				<widget name="searchinfo" position="20,30" size="1800,40" font="Regular;32" foregroundColor="#00fff000" transparent="1"/>
-				<widget name="list" position="20,90" size="920,480" itemHeight="40" scrollbarMode="showOnDemand" transparent="1"/>
+				<widget name="list" position="20,90" size="920,480" scrollbarMode="showOnDemand" transparent="1"/>
 				<widget name="cover" position="966,90" size="854,480" alphatest="blend"/>
 				<widget name="data" position="20,590" size="1250,300" font="Regular;28" transparent="1"/>
 				<widget name="key_red" position="325,922" size="280,31" font="Regular;25" transparent="1"/>
@@ -117,7 +117,7 @@ else:
 			<screen position="40,80" size="1200,600" title="TMDB - The Movie Database">
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop_dark.png" position="0,0" size="e,e" zPosition="-4" alphatest="blend"/>
 				<widget name="searchinfo" position="10,10" size="1180,30" font="Regular;24" foregroundColor="#00fff000" transparent="1"/>
-				<widget name="list" position="10,60" size="700,384" itemHeight="32" scrollbarMode="showOnDemand" transparent="1"/>
+				<widget name="list" position="10,60" size="700,384" scrollbarMode="showOnDemand" transparent="1"/>
 				<widget name="cover" position="850,60" size="250,375" alphatest="blend"/>
 				<widget name="title_txt" position="730,450" size="110,25" font="Regular;22" transparent="1"/>
 				<widget name="title" position="850,450" size="340,25" noWrap="1" font="Regular;22" transparent="1"/>
@@ -179,7 +179,7 @@ else:
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop_dark.png" position="0,0" size="e,e" zPosition="-4" alphatest="blend"/>
 				<widget name="backdrop" position="0,0" size="e,e" zPosition="-5" alphatest="blend"/>
 				<widget name="searchinfo" position="10,10" size="1180,30" font="Regular;24" foregroundColor="#00fff000" transparent="1"/>
-				<widget name="list" position="10,60" size="900,480" itemHeight="32" scrollbarMode="showOnDemand" transparent="1"/>
+				<widget name="list" position="10,60" size="900,480" scrollbarMode="showOnDemand" transparent="1"/>
 				<widget name="cover" position="950,60" size="200,300" alphatest="blend"/>
 				<widget name="key_red" position="100,570" size="260,25" font="Regular;20" transparent="1"/>
 				<widget name="key_green" position="395,570" size="260,25" font="Regular;20" transparent="1"/>
@@ -210,7 +210,7 @@ else:
 				<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/tmdb/pic/backdrop_dark.png" position="0,0" size="e,e" zPosition="-4" alphatest="blend"/>
 				<widget name="backdrop" position="0,0" size="e,e" zPosition="-5" alphatest="blend"/>
 				<widget name="searchinfo" position="10,10" size="1180,30" font="Regular;24" foregroundColor="#00fff000" transparent="1"/>
-				<widget name="list" position="10,60" size="480,360" itemHeight="32" scrollbarMode="showOnDemand" transparent="1"/>
+				<widget name="list" position="10,60" size="480,360" scrollbarMode="showOnDemand" transparent="1"/>
 				<widget name="cover" position="525,60" size="640,360" zPosition="10" alphatest="blend"/>
 				<widget name="data" position="10,430" size="1180,120" font="Regular;23" transparent="1"/>
 				<widget name="key_red" position="100,570" size="260,25" font="Regular;20" transparent="1"/>

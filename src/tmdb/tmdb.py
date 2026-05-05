@@ -228,14 +228,15 @@ class createList(MenuList):
 			font += (tmdbListParams[1],)
 		font, size, self.itemHeight = font
 		self.l.setFont(0, gFont(font, size))
+		self.l.setItemHeight(self.itemHeight)
 		self.l.setBuildFunc(self.buildList)
-		self.setItemHeight = True
 
-	def setList(self, lst):
-		if self.setItemHeight:
-			self.setItemHeight = False
-			self.l.setItemHeight(self.itemHeight)
-		MenuList.setList(self, lst)
+	def applySkin(self, desktop, screen):
+		for attrib, value in self.skinAttributes:
+			if attrib == "itemHeight":
+				self.itemHeight = int(value)
+				break
+		return MenuList.applySkin(self, desktop, screen)
 
 	def buildList(self, entry):
 		# width = self.l.getItemSize().width()
