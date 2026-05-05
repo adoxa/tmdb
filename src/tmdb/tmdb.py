@@ -1394,8 +1394,8 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 						release_date = "????-??-??"
 					if "title" in cast:
 						title = cast['title'].encode("utf-8")
-					if "character" in cast:
-						character = " (%s)" % cast['character'].encode("utf-8")
+					char = "character" in cast and cast['character']
+					character = " (%s)" % char.encode("utf-8") if char else ""
 					datacm = release_date + " " + title + character
 					data_movies.append((datacm, cast))
 				# print("[tmdbScreenPerson][tmdbsearch]data_movies]", data_movies)
@@ -1411,8 +1411,14 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 						first_air_date = "????-??-??"
 					if "name" in cast:
 						name = cast['name'].encode("utf-8")
-					if "character" in cast:
-						character = " (%s)" % cast['character'].encode("utf-8")
+					extra = []
+					character = "character" in cast and cast['character']
+					if character:
+						extra.append(character.encode("utf-8"))
+					episodes = "episode_count" in cast and cast['episode_count']
+					if episodes:
+						extra.append(str(episodes) + " " + _s("episode", "episodes", episodes))
+					character = " (%s)" % "; ".join(extra) if extra else ""
 					datactv = first_air_date + " " + name + character
 					data_movies.append((datactv, cast))
 				# print("[tmdbScreenPerson][tmdbsearch]data_movies+TV]", data_movies)
