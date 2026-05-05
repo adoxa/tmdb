@@ -308,7 +308,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		self['list'] = createList()
 		self['overview'] = ScrollLabel("")
 		self['title'] = Label("-")
-		self['title_txt'] = Label(_("Title:"))
+		self['title_txt'] = Label(_("Original\nTitle:"))
 		self['lang'] = Label("-")
 		self['lang_txt'] = Label(_("Language:"))
 		self['rating'] = Label("-")

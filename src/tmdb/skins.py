@@ -8,12 +8,12 @@ if getDesktop(0).size().width() >= 1920:
 				<widget name="searchinfo" position="20,30" size="1800,40" font="Regular;32" foregroundColor="#00fff000" transparent="1"/>
 				<widget name="list" position="20,90" size="1250,680" scrollbarMode="showOnDemand" transparent="1"/>
 				<widget name="cover" position="1500,90" size="320,480" alphatest="blend"/>
-				<widget name="title_txt" position="1330,600" size="170,33" font="Regular;27" transparent="1"/>
-				<widget name="title" position="1500,600" size="320,33" noWrap="1" font="Regular;27" transparent="1"/>
-				<widget name="lang_txt" position="1330,635" size="170,33" font="Regular;27" transparent="1"/>
-				<widget name="lang" position="1500,635" size="320,33" noWrap="1" font="Regular;27" transparent="1"/>
-				<widget name="rating_txt" position="1330,670" size="170,33" font="Regular;27" transparent="1"/>
-				<widget name="rating" position="1500,670" size="320,33" noWrap="1" font="Regular;27" transparent="1"/>
+				<widget name="title_txt" position="1330,600" size="170,62" font="Regular;27" valign="bottom" transparent="1"/>
+				<widget name="title" position="1500,600" size="320,62" font="Regular;27" valign="bottom" transparent="1"/>
+				<widget name="lang_txt" position="1330,670" size="170,31" font="Regular;27" transparent="1"/>
+				<widget name="lang" position="1500,670" size="320,31" noWrap="1" font="Regular;27" transparent="1"/>
+				<widget name="rating_txt" position="1330,711" size="170,31" font="Regular;27" transparent="1"/>
+				<widget name="rating" position="1500,711" size="320,31" noWrap="1" font="Regular;27" transparent="1"/>
 				<widget name="overview" position="20,775" size="1250,120" font="Regular;25" transparent="1"/>
 				<widget name="key_red" position="325,922" size="280,31" font="Regular;25" transparent="1"/>
 				<widget name="key_green" position="665,922" size="280,31" font="Regular;25" transparent="1"/>
@@ -119,12 +119,12 @@ else:
 				<widget name="searchinfo" position="10,10" size="1180,30" font="Regular;24" foregroundColor="#00fff000" transparent="1"/>
 				<widget name="list" position="10,60" size="700,384" scrollbarMode="showOnDemand" transparent="1"/>
 				<widget name="cover" position="850,60" size="250,375" alphatest="blend"/>
-				<widget name="title_txt" position="730,450" size="110,25" font="Regular;22" transparent="1"/>
-				<widget name="title" position="850,450" size="340,25" noWrap="1" font="Regular;22" transparent="1"/>
-				<widget name="lang_txt" position="730,480" size="110,25" font="Regular;22" transparent="1"/>
-				<widget name="lang" position="850,480" size="340,25" noWrap="1" font="Regular;22" transparent="1"/>
-				<widget name="rating_txt" position="730,510" size="110,25" font="Regular;22" transparent="1"/>
-				<widget name="rating" position="850,510" size="340,25" noWrap="1" font="Regular;22" transparent="1"/>
+				<widget name="title_txt" position="730,445" size="110,50" font="Regular;22" valign="bottom" transparent="1"/>
+				<widget name="title" position="850,445" size="340,50" font="Regular;22" valign="bottom" transparent="1"/>
+				<widget name="lang_txt" position="730,495" size="110,25" font="Regular;22" transparent="1"/>
+				<widget name="lang" position="850,495" size="340,25" noWrap="1" font="Regular;22" transparent="1"/>
+				<widget name="rating_txt" position="730,525" size="110,25" font="Regular;22" transparent="1"/>
+				<widget name="rating" position="850,525" size="340,25" noWrap="1" font="Regular;22" transparent="1"/>
 				<widget name="overview" position="10,450" size="700,100" font="Regular;20" transparent="1"/>
 				<widget name="key_red" position="100,570" size="260,25" font="Regular;20" transparent="1"/>
 				<widget name="key_green" position="395,570" size="260,25" font="Regular;20" transparent="1"/>
