@@ -52,7 +52,7 @@ if getDesktop(0).size().width() >= 1920:
 				<widget name="genre_txt" position="1000,640" size="130,33" font="Regular;27" transparent="1"/>
 				<widget name="genre" position="1130,640" size="690,33" noWrap="1" font="Regular;27" transparent="1"/>
 				<widget name="studio_txt" position="1000,675" size="130,33" font="Regular;27" transparent="1"/>
-				<widget name="studio" position="1130,675" size="690,33" noWrap="1" font="Regular;27" transparent="1"/>
+				<widget name="studio" position="1130,675" size="690,66" valign="top" font="Regular;27" transparent="1"/>
 				<widget name="key_red" position="325,922" size="280,31" font="Regular;25" transparent="1"/>
 				<widget name="key_green" position="665,922" size="280,31" font="Regular;25" transparent="1"/>
 				<widget name="key_yellow" position="1005,922" size="280,31" font="Regular;25" transparent="1"/>
@@ -154,16 +154,16 @@ else:
 				<widget name="country" position="780,340" size="170,25" noWrap="1" font="Regular;22" transparent="1"/>
 				<widget name="runtime_txt" position="650,370" size="130,25" font="Regular;22" transparent="1"/>
 				<widget name="runtime" position="780,370" size="410,25" noWrap="1" font="Regular;22" transparent="1"/>
-				<widget name="votes_txt" position="650,400" size="130,25" font="Regular;22" transparent="1"/>
-				<widget name="votes" position="780,400" size="410,25" noWrap="1" font="Regular;22" transparent="1"/>
-				<widget name="director_txt" position="650,430" size="130,25" font="Regular;22" transparent="1"/>
-				<widget name="director" position="780,430" size="410,25" noWrap="1" font="Regular;22" transparent="1"/>
-				<widget name="author_txt" position="650,460" size="130,25" font="Regular;22" transparent="1"/>
-				<widget name="author" position="780,460" size="410,25" noWrap="1" font="Regular;22" transparent="1"/>
-				<widget name="genre_txt" position="650,490" size="130,25" font="Regular;22" transparent="1"/>
-				<widget name="genre" position="780,490" size="410,25" noWrap="1" font="Regular;22" transparent="1"/>
-				<widget name="studio_txt" position="650,520" size="130,25" font="Regular;22" transparent="1"/>
-				<widget name="studio" position="780,525" size="410,25" noWrap="1" font="Regular;22" transparent="1"/>
+				<widget name="votes_txt" position="650,400" size="0,0" font="Regular;22" transparent="1"/>
+				<widget name="votes" position="780,400" size="0,0" noWrap="1" font="Regular;22" transparent="1"/>
+				<widget name="director_txt" position="650,400" size="130,25" font="Regular;22" transparent="1"/>
+				<widget name="director" position="780,400" size="410,25" noWrap="1" font="Regular;22" transparent="1"/>
+				<widget name="author_txt" position="650,430" size="130,25" font="Regular;22" transparent="1"/>
+				<widget name="author" position="780,430" size="410,25" noWrap="1" font="Regular;22" transparent="1"/>
+				<widget name="genre_txt" position="650,460" size="130,25" font="Regular;22" transparent="1"/>
+				<widget name="genre" position="780,460" size="410,25" noWrap="1" font="Regular;22" transparent="1"/>
+				<widget name="studio_txt" position="650,490" size="130,25" font="Regular;22" transparent="1"/>
+				<widget name="studio" position="780,490" size="410,50" valign="top" font="Regular;22" transparent="1"/>
 				<widget name="key_red" position="100,570" size="260,25" font="Regular;20" transparent="1"/>
 				<widget name="key_green" position="395,570" size="260,25" font="Regular;20" transparent="1"/>
 				<widget name="key_yellow" position="690,570" size="260,25" font="Regular;20" transparent="1"/>
