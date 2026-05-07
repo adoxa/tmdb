@@ -750,7 +750,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			self['votes_brackets'].setText("(%s)" % vote_count)
 
 		# Runtime
-		if 'runtime' in json_data:
+		if 'runtime' in json_data and json_data['runtime']:
 			runtime = str(json_data['runtime'])
 			runtime += " min."
 			self['runtime'].setText(runtime)
