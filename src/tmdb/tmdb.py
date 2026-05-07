@@ -576,6 +576,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		self.coverName = coverName
 		self.url_backdrop = url_backdrop
 		self.id = fid
+		self.info = self.credits = None
 		self.saveFilename = saveFilename
 
 		HelpableScreen.__init__(self)
@@ -699,30 +700,27 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 
 		videos = None
 		try:
+			append = "credits,"
+			if TrailerSupport:
+				append += "videos,"
 			if self.movie:
-				json_data = tmdb.Movies(self.id).info(language=self.lang)
-				# print("[TMDB][tmdbScreenMovie] Movie json_data", json_data)
-				if json_data and json_data['overview'] == "":
-					json_data = tmdb.Movies(self.id).info(language="en")
-				json_data_cast = tmdb.Movies(self.id).credits(language=self.lang)
-				# print("[TMDB][tmdbScreenMovie] Movie json_data_cast", json_data_cast)
-				json_data_fsk = tmdb.Movies(self.id).releases(language=self.lang)
-				# print("[TMDB][tmdbScreenMovie] Movie json_fsk", json_data_fsk)
-				if TrailerSupport:
-					videos = tmdb.Movies(self.id).videos(language=self.lang)
-					# print("[TMDB][tmdbScreenMovie] Movie videos", videos)
+				fsk = "releases"
+				api = tmdb.Movies(self.id)
 			else:
-				json_data = tmdb.TV(self.id).info(language=self.lang)
-				if json_data and json_data['overview'] == "":
-					json_data = tmdb.TV(self.id).info(language="en")
-				# print("[TMDB][tmdbScreenMovie] TV json_data", json_data)
-				json_data_cast = tmdb.TV(self.id).credits(language=self.lang)
-				# print("[TMDB][tmdbScreenMovie] TV json_data_cast", json_data_cast)
-				json_data_fsk = tmdb.TV(self.id).content_ratings(language=self.lang)
-				# print("[TMDB][tmdbScreenMovie] TV json_fsk", json_data_fsk)
-				if TrailerSupport:
-					videos = tmdb.TV(self.id).videos(language=self.lang)
-					# print("[TMDB][tmdbScreenMovie] TV videos", videos)
+				fsk = "content_ratings"
+				api = tmdb.TV(self.id)
+			append += fsk
+			self.info = json_data = api.info(language=self.lang, append_to_response=append)
+			# print("[TMDB][tmdbScreenMovie] json_data", json_data)
+			self.credits = json_data_cast = json_data['credits']
+			# print("[TMDB][tmdbScreenMovie] json_data_cast", json_data_cast)
+			json_data_fsk = json_data[fsk]
+			# print("[TMDB][tmdbScreenMovie] json_fsk", json_data_fsk)
+			if TrailerSupport:
+				videos = json_data['videos']
+				# print("[TMDB][tmdbScreenMovie] videos", videos)
+			if json_data['overview'] == "" and not self.lang.startswith("en"):
+				json_data = api.info(language="en")
 			self['searchinfo'].setText(self.mname)
 		except Exception as e:
 			print("[TMDB][tmdbScreenMovie]1 tmdb read fail", e)
@@ -861,10 +859,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 					season = highlightText(_("Seasons")) + "\n" + season
 
 		# Description
-		description = ""
-		if 'overview' in json_data:
-			description = json_data['overview'].encode("utf-8")
-
+		description = json_data['overview'].encode("utf-8")
 		description = [info for info in (description, cast_string, crew_string) if info]
 		description = "\n\n".join(description)
 
@@ -998,10 +993,10 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 
 	def keyYellow(self):
 		if not self.movie:
-			self.session.open(tmdbScreenSeason, self.mname, self.id, self.media)
+			self.session.open(tmdbScreenSeason, self.mname, self.id, self.media, self.info)
 
 	def keyGreen(self):
-		self.session.open(tmdbScreenPeople, self.mname, self.id, self.media)
+		self.session.open(tmdbScreenPeople, self.mname, self.id, self.media, self.credits, self.info)
 
 	def cancel(self):
 		self.close(True)
@@ -1065,12 +1060,14 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 	skin = tmdbScreenPeopleSkin
 
-	def __init__(self, session, mname, fid, media):
+	def __init__(self, session, mname, fid, media, credits=None, info=None):
 		Screen.__init__(self, session)
 		self.mname = mname
 		self.id = fid
 		self.media = media
 		self.movie = self.media == "movie"
+		self.credits = credits
+		self.info = info
 		self.covername = noCoverP
 
 		HelpableScreen.__init__(self)
@@ -1114,9 +1111,10 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 		self.lang = config.plugins.tmdb.lang.value
 		self['searchinfo'].setText(_("TMDB: ") + _("Loading..."))
 		try:
-			if self.movie:
+			if self.credits:
+				json_data_cast = self.credits
+			elif self.movie:
 				json_data_cast = tmdb.Movies(self.id).credits(language=self.lang)
-				# print(json_data_cast)
 			else:
 				json_data_cast = tmdb.TV(self.id).credits(language=self.lang)
 		except Exception as e:
@@ -1138,7 +1136,7 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 
 			if not self.movie:
 				try:
-					json_data_seasons = tmdb.TV(self.id).info(language=self.lang)
+					json_data_seasons = self.info if self.info else tmdb.TV(self.id).info(language=self.lang)
 				except Exception as e:
 					print("[TMDB][tmdbScreenMovie]3 tmdb json_data_seasons = tmdb.TV(self.id).info", e)
 					self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
@@ -1322,7 +1320,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 		print("[TMDB] ID: ", self.pid)
 		self['searchinfo'].setText(_("TMDB: ") + _("Loading..."))
 		try:		# may be invalid id
-			json_data_person = tmdb.People(self.pid).info(language=self.lang)
+			json_data_person = tmdb.People(self.pid).info(language=self.lang, append_to_response="combined_credits")
 		except Exception as e:
 			print("[TMDB] 4 tmdb.People(self.pid).info", e)
 			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
@@ -1380,49 +1378,36 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 				data += "\n\n"
 			data += biography
 			# Participated data
-			json_data_person = tmdb.People(self.pid).movie_credits(language=self.lang)
-			json_data_person_tv = tmdb.People(self.pid).tv_credits(language=self.lang)
+			json_data_person = json_data_person['combined_credits']
 			data_movies = []
-			# Participated in movies
-			# print("[tmdbScreenPerson][tmdbsearch]json_data_person, json_data_person_tv]", json_data_person, "   ", json_data_person_tv)
-			release_date = title = character = first_air_date = name = ""
 			if "cast" in json_data_person:
 				for cast in json_data_person['cast']:
-					cast['media_type'] = "movie"
-					if "release_date" in cast and cast['release_date']:
-						release_date = cast['release_date'].encode("utf-8")
-					else:
-						release_date = "????-??-??"
-					if "title" in cast:
+					if cast['media_type'] == "movie":
+						if "release_date" in cast and cast['release_date']:
+							date = cast['release_date'].encode("utf-8")
+						else:
+							date = "????-??-??"
 						title = cast['title'].encode("utf-8")
-					char = "character" in cast and cast['character']
-					character = " (%s)" % char.encode("utf-8") if char else ""
-					datacm = release_date + " " + title + character
-					data_movies.append((datacm, cast))
-				# print("[tmdbScreenPerson][tmdbsearch]data_movies]", data_movies)
-			# Participated in TV
-			if "cast" in json_data_person_tv:
-				for cast in json_data_person_tv['cast']:
-					cast['media_type'] = "tv"
-					if "first_credit_air_date" in cast and cast['first_credit_air_date']:
-						first_air_date = cast['first_credit_air_date'].encode("utf-8")
-					elif "first_air_date" in cast and cast['first_air_date']:
-						first_air_date = cast['first_air_date'].encode("utf-8")
+						char = "character" in cast and cast['character']
+						character = " (%s)" % char.encode("utf-8") if char else ""
 					else:
-						first_air_date = "????-??-??"
-					if "name" in cast:
-						name = cast['name'].encode("utf-8")
-					extra = []
-					character = "character" in cast and cast['character']
-					if character:
-						extra.append(character.encode("utf-8"))
-					episodes = "episode_count" in cast and cast['episode_count']
-					if episodes:
-						extra.append(str(episodes) + " " + _s("episode", "episodes", episodes))
-					character = " (%s)" % "; ".join(extra) if extra else ""
-					datactv = first_air_date + " " + name + character
-					data_movies.append((datactv, cast))
-				# print("[tmdbScreenPerson][tmdbsearch]data_movies+TV]", data_movies)
+						if "first_credit_air_date" in cast and cast['first_credit_air_date']:
+							date = cast['first_credit_air_date'].encode("utf-8")
+						elif "first_air_date" in cast and cast['first_air_date']:
+							date = cast['first_air_date'].encode("utf-8")
+						else:
+							date = "????-??-??"
+						title = cast['name'].encode("utf-8")
+						extra = []
+						character = "character" in cast and cast['character']
+						if character:
+							extra.append(character.encode("utf-8"))
+						episodes = "episode_count" in cast and cast['episode_count']
+						if episodes:
+							extra.append(str(episodes) + " " + _s("episode", "episodes", episodes))
+						character = " (%s)" % "; ".join(extra) if extra else ""
+					datac = date + " " + title + character
+					data_movies.append((datac, cast))
 
 			data_movies.sort(reverse=True)
 			data_movies, results = map(list, zip(*data_movies))
@@ -1457,12 +1442,13 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 	skin = tmdbScreenSeasonSkin
 
-	def __init__(self, session, mname, fid, media):
+	def __init__(self, session, mname, fid, media, info):
 		Screen.__init__(self, session)
 		self.mname = mname
 		self.id = fid
 		self.media = media
 		self.movie = self.media == "movie"
+		self.info = info
 
 		HelpableScreen.__init__(self)
 		self["actions"] = HelpableActionMap(self, "TMDbActions",
@@ -1506,7 +1492,7 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 		self.season_eps = []
 		# Seasons
 		try:
-			json_data_seasons = tmdb.TV(self.id).info(language=self.lang)
+			json_data_seasons = self.info if self.info else tmdb.TV(self.id).info(language=self.lang)
 		except Exception as e:
 			print("[TMDB] 5 Selectedtmdb.TV(self.id).info", e)
 			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
