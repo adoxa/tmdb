@@ -13,7 +13,7 @@
 from __future__ import print_function
 from base64 import b64decode
 from os import mkdir, remove
-from os.path import exists, isdir
+from os.path import basename, exists, isdir
 from re import search, sub, I, S
 from time import localtime, strptime
 
@@ -44,7 +44,7 @@ from twisted.internet.reactor import callInThread
 
 from . import tmdbsimple as tmdb
 from .__init__ import _, _s
-from .skins import tmdbListParams, tmdbScreenSkin, tmdbScreenMovieSkin, tmdbScreenPeopleSkin, tmdbScreenPersonSkin, tmdbScreenSeasonSkin
+from .skins import tmdbListParams, tmdbScreenSkin, tmdbScreenMovieSkin, tmdbScreenPeopleSkin, tmdbScreenPersonSkin, tmdbScreenSeasonSkin, tmdbScreenReviewsSkin
 
 from boxbranding import getImageDistro
 
@@ -170,6 +170,10 @@ class CoverHelper():
 
 	def imageURL(self, path):
 		return "http://image.tmdb.org/t/p/%s/%s" % (config.plugins.tmdb.themoviedb_coversize.value, path)
+
+	def avatarURL(self, path):
+		size = [90, 180, 300, 300][config.plugins.tmdb.themoviedb_coversize.index]
+		return "http://image.tmdb.org/t/p/w%s_and_h%s_face/%s" % (size, size, path)
 
 	def delayDownload(self, url, fileName, onData, onError):
 		self.delayTimer.stop()
@@ -593,7 +597,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 				"yellow": (self.keyYellow, _("Seasons")),
 				"blue": (self.menu, _("File operations")),
 				"menu": (self.setup, _("Setup")),
-				"eventview": (self.menu, _("File operations")),
+				"eventview": (self.showReviews, _("Reviews")),
 				"showMovies": (self.showTrailer, _("Show Trailer"))
 			}, -1)
 
@@ -719,7 +723,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 			if TrailerSupport:
 				videos = json_data['videos']
 				# print("[TMDB][tmdbScreenMovie] videos", videos)
-			if json_data['overview'] == "" and not self.lang.startswith("en"):
+			if json_data['overview'] == "" and self.lang != "en":
 				json_data = api.info(language="en")
 			self['searchinfo'].setText(self.mname)
 		except Exception as e:
@@ -997,6 +1001,9 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 
 	def keyGreen(self):
 		self.session.open(tmdbScreenPeople, self.mname, self.id, self.media, self.credits, self.info)
+
+	def showReviews(self):
+		self.session.open(tmdbScreenReviews, self.mname, self.id, self.media)
 
 	def cancel(self):
 		self.close(True)
@@ -1348,8 +1355,8 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 
 			if "biography" in json_data_person:
 				biography = json_data_person['biography'].encode("utf-8")
-			if biography == "":
-				json_data_person = tmdb.People(self.pid).info(language='en')
+			if biography == "" and self.lang != "en":
+				json_data_person = tmdb.People(self.pid).info(language="en")
 			if "biography" in json_data_person:
 				biography = json_data_person['biography'].encode("utf-8")
 			info = []
@@ -1494,7 +1501,7 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 		try:
 			json_data_seasons = self.info if self.info else tmdb.TV(self.id).info(language=self.lang)
 		except Exception as e:
-			print("[TMDB] 5 Selectedtmdb.TV(self.id).info", e)
+			print("[TMDB] 5 tmdb.TV(self.id).info", e)
 			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
 			return
 		if json_data_seasons:
@@ -1625,6 +1632,150 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 
 	def keyBlue(self):
 		self.session.open(tmdbConfigScreen)
+
+	def cancel(self):
+		self.close()
+
+
+class tmdbScreenReviews(Screen, HelpableScreen, CoverHelper):
+	skin = tmdbScreenReviewsSkin
+
+	def __init__(self, session, mname, fid, media):
+		Screen.__init__(self, session)
+		self.mname = mname
+		self.id = fid
+		self.media = media
+		self.movie = self.media == "movie"
+
+		HelpableScreen.__init__(self)
+		self["actions"] = HelpableActionMap(self, "TMDbActions",
+			{
+				"cancel": (self.cancel, _("Exit")),
+				"up": (self.keyUp, _("Selection up")),
+				"down": (self.keyDown, _("Selection down")),
+				"prevBouquet": (self.chDown, _("Review down")),
+				"nextBouquet": (self.chUp, _("Review up")),
+				"right": (self.keyRight, _("Page down")),
+				"left": (self.keyLeft, _("Page up")),
+				"red": (self.cancel, _("Exit"))
+			}, -1)
+
+		self['searchinfo'] = Label(_("TMDB: ") + _("Loading..."))
+		self['data'] = ScrollLabel("")
+		self['key_red'] = Label(_("Exit"))
+		self['list'] = createList()
+
+		CoverHelper.__init__(self, True)
+
+		self.onLayoutFinish.append(self.onFinish)
+
+	def onFinish(self):
+		# TMDB read
+		print("[TMDB] Selected: %s" % self.mname)
+		self['searchinfo'].setText(self.mname)
+		self.showBackdrop()
+		callInThread(self.tmdbSearch)
+
+	def tmdbSearch(self):
+		self.lang = config.plugins.tmdb.lang.value
+		self['searchinfo'].setText(_("TMDB: ") + _("Loading..."))
+		# Reviews
+		try:
+			api = tmdb.Movies(self.id) if self.movie else tmdb.TV(self.id)
+			json_data_reviews = api.reviews(language=self.lang)
+			if json_data_reviews['total_results'] == 0 and self.lang != "en":
+				json_data_reviews = api.reviews(language="en")
+		except Exception as e:
+			print("[TMDB] 6 api.reviews", e)
+			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
+			return
+		if json_data_reviews:
+			res = []
+			for review in json_data_reviews['results']:
+				author = review['author'].encode("utf-8")
+				rating = review['author_details']['rating']
+				if rating:
+					rating = "%d" % rating
+					if len(rating) == 1:
+						rating = "  " + rating
+				else:
+					rating = "    "
+				date = str(review['created_at'])[:10]
+				avatar = str(review['author_details']['avatar_path'])
+				content = review['content'].encode("utf-8")
+				# Strip supposed HTML tags.
+				content = sub(r'</?[^>]+>', '', content)
+				title = "%s  %s %s" % (rating, date, author)
+				url_cover = self.avatarURL(avatar)
+				res.append(((title, url_cover, content),))
+			self['list'].setList(res)
+			self.getInfo()
+			self['searchinfo'].setText(self.mname)
+			if not res:
+				self['data'].setText(_("No reviews."))
+		else:
+			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
+
+	def getInfo(self):
+		check = self['list'].getCurrent()
+		try:
+			url_cover = check[1]
+		except Exception:
+			self.showCover(noCoverP)
+			return
+		self['data'].setText(check[2])
+		if url_cover.endswith("None"):
+			self.showCover(noCoverP)
+		else:
+			fileName = "%savatar-%s" % (tempDir, basename(url_cover))
+			if not exists(fileName):
+				self.delayDownload(url_cover, fileName, self.getData, self.dataError)
+			else:
+				self.showCover(fileName)
+
+	def getData(self, coverSaved, url_cover):
+		if 'list' in self and url_cover == self['list'].getCurrent()[1]:
+			self.showCover(coverSaved)
+
+	def dataError(self, error, url_cover):
+		print("[TMDB] Error: %s" % error)
+		self.getData(noCoverP, url_cover)
+
+	def showCover(self, coverName):
+		if not exists(coverName):
+			coverName = noCoverP
+		if exists(coverName):
+			self.decodeCover(coverName)
+
+	def keyLeft(self):
+		check = self['list'].getCurrent()
+		if check is not None:
+			self['list'].pageUp()
+			self.getInfo()
+
+	def keyRight(self):
+		check = self['list'].getCurrent()
+		if check is not None:
+			self['list'].pageDown()
+			self.getInfo()
+
+	def keyDown(self):
+		check = self['list'].getCurrent()
+		if check is not None:
+			self['list'].down()
+			self.getInfo()
+
+	def keyUp(self):
+		check = self['list'].getCurrent()
+		if check is not None:
+			self['list'].up()
+			self.getInfo()
+
+	def chDown(self):
+		self['data'].pageDown()
+
+	def chUp(self):
+		self['data'].pageUp()
 
 	def cancel(self):
 		self.close()
