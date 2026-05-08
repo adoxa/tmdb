@@ -394,6 +394,8 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 				media = fid = title = date = coverPath = backdropPath = ""
 				if 'media_type' in IDs:
 					media = IDs['media_type'].encode("utf-8")
+				else:
+					media = "movie"
 				if 'id' in IDs:
 					fid = str(IDs['id'])
 				if 'title' in IDs:
