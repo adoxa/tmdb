@@ -442,8 +442,8 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 					self['searchinfo'].setText("%s%s (%s%d/%d) %s" % (_("TMDB: "), str(self.searchtitle), _("page "), self.page, self.totalpages, str(self.title)))
 				else:
 					self['searchinfo'].setText(_("TMDB: ") + _("Results for %s") % self.text)
+				self['list'].moveTop()
 				self.getInfo()
-				self['list'].pageUp()
 		else:
 			print("[TMDB] data not found")
 			self.showCover(noCover)
