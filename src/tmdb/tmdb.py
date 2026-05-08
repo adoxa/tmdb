@@ -1105,7 +1105,6 @@ class tmdbScreenPeople(Screen, HelpableScreen, CoverHelper):
 	def onFinish(self):
 		# TMDB read
 		print("[TMDB] Selected: %s" % self.mname)
-		self['searchinfo'].setText(self.mname)
 		self.showBackdrop()
 		callInThread(self.tmdbSearch)
 
@@ -1488,7 +1487,6 @@ class tmdbScreenSeason(Screen, HelpableScreen, CoverHelper):
 	def onFinish(self):
 		# TMDB read
 		print("[TMDB] Selected: %s" % self.mname)
-		self['searchinfo'].setText(self.mname)
 		self.showBackdrop()
 		callInThread(self.tmdbSearch)
 
@@ -1672,7 +1670,6 @@ class tmdbScreenReviews(Screen, HelpableScreen, CoverHelper):
 	def onFinish(self):
 		# TMDB read
 		print("[TMDB] Selected: %s" % self.mname)
-		self['searchinfo'].setText(self.mname)
 		self.showBackdrop()
 		callInThread(self.tmdbSearch)
 
