@@ -22,8 +22,8 @@ from . import tmdb
 
 pname = "TMDB"
 pdesc = _("Show movie details from TMDB")
-pversion = "1.0.1"
-pdate = "20230711"
+pversion = "1.0.2"
+pdate = "20260508"
 
 defaultLang = "en"
 try:

@@ -69,8 +69,8 @@ if distro in ("openatv",):
 
 pname = "TMDB"
 pdesc = _("Show movie details from TMDB")
-pversion = "1.0.1"
-pdate = "20230711"
+pversion = "1.0.2"
+pdate = "20260508"
 
 tmdb.REQUESTS_SESSION = Session()
 tmdb.REQUESTS_TIMEOUT = (5, 30)
