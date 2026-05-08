@@ -351,7 +351,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		if ret is not None:
 			self.searchtitle = ret[0]
 			self.actcinema = ret[1]
-		if self.actcinema in (4, 5):
+		if self.actcinema in (SIMILAR_MOVIES, RECOMENDED_MOVIES):
 			self.id = self['list'].getCurrent()[3]
 			self.title = self['list'].getCurrent()[0]
 		callInThread(self.tmdbSearch)
@@ -365,7 +365,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		try:
 			if self.results:
 				json_data = self.results
-			elif self.actcinema not in (CURRENT_MOVIES, UPCOMING_MOVIES, POPULAR_MOVIES, SIMILAR_MOVIES, RECOMENDED_MOVIES, BEST_RATED_MOVIES):
+			elif self.actcinema == DEFAULT
 				search = tmdb.Search()
 				json_data = search.multi(query=self.text, language=self.lang)
 			elif self.actcinema == CURRENT_MOVIES:
@@ -436,7 +436,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 			# print("[TMDB][tmdbSearch] res", res)
 			if res:
 				self['list'].setList(res)
-				if self.actcinema >= 1:
+				if self.actcinema != DEFAULT:
 					self['searchinfo'].setText("%s%s (%s%d/%d) %s" % (_("TMDB: "), str(self.searchtitle), _("page "), self.page, self.totalpages, str(self.title)))
 				else:
 					self['searchinfo'].setText(_("TMDB: ") + _("Results for %s") % self.text)
