@@ -1330,6 +1330,7 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 		except Exception as e:
 			print("[TMDB] 4 tmdb.People(self.pid).info", e)
 			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
+			self['key_yellow'].setText("")
 			return
 		if json_data_person:
 			# print("[TMDB]", json_data_person)
@@ -1424,12 +1425,16 @@ class tmdbScreenPerson(Screen, HelpableScreen, CoverHelper):
 				data += highlightText(_("Known acting credits")) + "\n" + cast_movies
 			self['fulldescription'].setText(data)
 			self['searchinfo'].setText(self.mname)
-			self.list = {
-				'results': results,
-				'total_pages': 1
-			}
+			if len(results) == 1:
+				self['key_yellow'].setText("")
+			else:
+				self.list = {
+					'results': results,
+					'total_pages': 1
+				}
 		else:
 			self['searchinfo'].setText(_("TMDB: ") + _("No results found, or does not respond!"))
+			self['key_yellow'].setText("")
 
 	def showCover(self, coverName):
 		self.decodeCover(coverName)
