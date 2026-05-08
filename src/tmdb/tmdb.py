@@ -365,7 +365,7 @@ class tmdbScreen(Screen, HelpableScreen, CoverHelper):
 		try:
 			if self.results:
 				json_data = self.results
-			elif self.actcinema == DEFAULT
+			elif self.actcinema == DEFAULT:
 				search = tmdb.Search()
 				json_data = search.multi(query=self.text, language=self.lang)
 			elif self.actcinema == CURRENT_MOVIES:
@@ -643,9 +643,7 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 		callInThread(self.tmdbSearch)
 
 	def menu(self):
-		if self.saveFilename == "":
-			pass
-		else:
+		if self.saveFilename:
 			options = [
 				(_("Save movie description"), 1),
 				(_("Delete movie EIT file"), 2),
@@ -661,35 +659,15 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 
 	def menuCallback(self, ret):
 		if ret is None:
-			pass
-		elif ret[1] == 1:
+			return
+		if ret[1] in (1, 5, 6, 7, 8):
 			self.createTXT()
-		elif ret[1] == 2:
+		if ret[1] in (2, 5, 7, 8):
 			self.deleteEIT()
-		elif ret[1] == 3:
+		if ret[1] in (3, 6, 7, 8, 9):
 			self.saveCover()
-		elif ret[1] == 4:
+		if ret[1] in (4, 8, 9):
 			self.saveBackdrop()
-		elif ret[1] == 5:
-			self.createTXT()
-			self.deleteEIT()
-		elif ret[1] == 6:
-			self.createTXT()
-			self.saveCover()
-		elif ret[1] == 7:
-			self.createTXT()
-			self.deleteEIT()
-			self.saveCover()
-		elif ret[1] == 8:
-			self.createTXT()
-			self.deleteEIT()
-			self.saveCover()
-			self.saveBackdrop()
-		elif ret[1] == 9:
-			self.saveCover()
-			self.saveBackdrop()
-		else:
-			pass
 
 	def keyLeft(self):
 		self['fulldescription'].pageUp()
