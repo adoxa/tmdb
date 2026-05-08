@@ -32,6 +32,7 @@ class Movies(TMDB):
         'videos': '/{id}/videos',
         'translations': '/{id}/translations',
         'similar_movies': '/{id}/similar_movies',
+        'recommendations': '/{id}/recommendations',
         'reviews': '/{id}/reviews',
         'lists': '/{id}/lists',
         'changes': '/{id}/changes',
@@ -196,6 +197,23 @@ class Movies(TMDB):
             A dict respresentation of the JSON returned from the API.
         """
         path = self._get_id_path('similar_movies')
+
+        response = self._GET(path, kwargs)
+        self._set_attrs_to_values(response)
+        return response
+
+    def recommendations(self, **kwargs):
+        """
+        Get a list of recommended movies for a movie.
+
+        Args:
+            language: (optional) ISO 639-1 code.
+            page: (optional) Minimum 1, maximum 1000, default 1.
+
+        Returns:
+            A dict representation of the JSON returned from the API.
+        """
+        path = self._get_id_path('recommendations')
 
         response = self._GET(path, kwargs)
         self._set_attrs_to_values(response)
