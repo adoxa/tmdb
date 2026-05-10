@@ -893,8 +893,9 @@ class tmdbScreenMovie(Screen, HelpableScreen, CoverHelper):
 				origin = json_data['origin_country'][0]
 				for country in json_data_fsk[key1]:
 					c = str(country['iso_3166_1'])
-					if not fsk_text or c == origin or c == "US":
-						fsk_text = "%s\n(%s)" % (country[key2].encode("utf-8"), c)
+					val = country[key2]
+					if val and (not fsk_text or c == origin or c == "US"):
+						fsk_text = "%s\n(%s)" % (val.encode("utf-8"), c)
 						if c == origin:
 							break
 				if fsk_text:
